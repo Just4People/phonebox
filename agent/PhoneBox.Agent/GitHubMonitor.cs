@@ -68,6 +68,44 @@ public sealed class GitHubMonitor(ILogger<GitHubMonitor> log, ConfigStore? confi
         """;
 
     private volatile GhSnapshot? _snap;
+
+    /// <summary>How long one of the user's pull requests counts as new after it first showed up (the "pr-new" rule).</summary>
+    public const long NewPrWindowMs = 10 * 60_000;
+    // When each of the user's open pull requests ("owner/repo#number") was first seen; 0 for the ones already open at the
+    // first reading after the agent started, which are never new. Kept after a pull request closes, so one that drops out
+    // of the newest-eight list and comes back is not new again.
+    private readonly Dictionary<string, long> _firstSeen = [];
+    private bool _primed;
+
+    /// <summary>Takes a successful reading: the snapshot, and the first time each of the user's pull requests was seen.</summary>
+    internal void Observe(GhSnapshot snap, long nowMs)
+    {
+        lock (_firstSeen)
+        {
+            foreach (var pr in snap.MyPrs) _firstSeen.TryAdd(PrKey(pr), _primed ? nowMs : 0);
+            _primed = true;
+            if (_firstSeen.Count > 2000) // years of pull requests; forget the oldest ones
+                foreach (var key in _firstSeen.OrderBy(kv => kv.Value).Take(_firstSeen.Count - 1000).Select(kv => kv.Key).ToList())
+                    _firstSeen.Remove(key);
+        }
+        _snap = snap;
+    }
+
+    /// <summary>
+    /// The user's open pull requests that first showed up within <see cref="NewPrWindowMs"/>, newest first. None until the
+    /// second reading: the ones open when the agent started are not new.
+    /// </summary>
+    public IReadOnlyList<GhPr> NewPrs(long nowMs)
+    {
+        var mine = _snap?.MyPrs ?? [];
+        lock (_firstSeen)
+            return mine.Select(p => (Pr: p, At: _firstSeen.GetValueOrDefault(PrKey(p))))
+                .Where(x => x.At > 0 && nowMs - x.At < NewPrWindowMs)
+                .OrderByDescending(x => x.At).Select(x => x.Pr).ToList();
+    }
+
+    internal static string PrKey(GhPr pr) => $"{pr.Repo}#{pr.Number}";
+
     // Teams of the current gh viewer, discovered by the previous poll and reused to build the next team search
     // (the search qualifiers must be known before the query is sent). Instance-bound: they belong to one agent run.
     private volatile IReadOnlyList<string> _teams = [];
@@ -108,7 +146,7 @@ public sealed class GitHubMonitor(ILogger<GitHubMonitor> log, ConfigStore? confi
         await Task.Delay(3000, ct);
         while (!ct.IsCancellationRequested)
         {
-            try { _snap = await Fetch(NotesWanted, CountersWanted, ct); }
+            try { Observe(await Fetch(NotesWanted, CountersWanted, ct), DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()); }
             catch (OperationCanceledException) when (ct.IsCancellationRequested) { return; }
             catch (Exception ex)
             {

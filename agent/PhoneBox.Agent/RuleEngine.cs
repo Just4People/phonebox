@@ -386,6 +386,9 @@ public sealed class RuleEngine(ConfigStore config, PushStore push, SessionMonito
     internal static int SustainSec(RuleConfig rule) =>
         rule.ForSec > 0 ? rule.ForSec : rule.Uses("cpu-above") || rule.Uses("cpu-temp-above") ? CpuSustainSec : 0;
 
+    /// <summary>What a "pr-new" rule says about a pull request: "New PR: owner/repo#12 Title".</summary>
+    internal static string NewPrDetail(GhPr p) => $"New PR: {p.Repo}#{p.Number} {p.Title}".TrimEnd();
+
     // "a session's turn ended" holds on the turn's edge, not while a row stands in the state:
     // per session id, the state seen on the last pass — so only a session that *was* busy and then
     // reached a terminal state is an end, and once per state, so a flicker (a missed read answered by
@@ -647,6 +650,17 @@ public sealed class RuleEngine(ConfigStore config, PushStore push, SessionMonito
                 var pr = (github.Snapshot()?.MyPrs ?? []).FirstOrDefault(p => p.Ci?.ToUpperInvariant() is "FAILURE" or "ERROR"
                     && (names.Length == 0 || names.Any(n => p.Repo.Contains(n, StringComparison.OrdinalIgnoreCase))));
                 return pr is null ? (false, "") : (true, $"CI failed: {pr.Repo}#{pr.Number}");
+            }
+            case "pr-new":
+            {
+                // one of the user's pull requests showed up in the last 10 minutes; each pull request is a subject of its
+                // own, so a second one while the rule holds acts again, for that one
+                var fresh = github.NewPrs(DateTimeOffset.UtcNow.ToUnixTimeMilliseconds())
+                    .Where(p => names.Length == 0 || names.Any(n => p.Repo.Contains(n, StringComparison.OrdinalIgnoreCase)))
+                    .ToList();
+                if (fresh.Count == 0) return (false, "");
+                subjects = fresh.Select(p => (GitHubMonitor.PrKey(p), NewPrDetail(p))).ToList();
+                return (true, string.Join(" · ", fresh.Select(NewPrDetail)));
             }
             case "battery-low":
             {

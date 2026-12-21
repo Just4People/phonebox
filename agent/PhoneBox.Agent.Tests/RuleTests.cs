@@ -508,7 +508,7 @@ public class RuleTests
         finally { dir.Delete(true); }
     }
 
-    private static RuleEngine NewEngine(ConfigStore cfg, PushStore push, DiscordMonitor? discord = null) => new(cfg, push,
+    private static RuleEngine NewEngine(ConfigStore cfg, PushStore push, DiscordMonitor? discord = null, GitHubMonitor? gh = null) => new(cfg, push,
         new SessionMonitor(Microsoft.Extensions.Logging.Abstractions.NullLogger<SessionMonitor>.Instance),
         new MediaMonitor(Microsoft.Extensions.Logging.Abstractions.NullLogger<MediaMonitor>.Instance),
         new SystemMonitor(Microsoft.Extensions.Logging.Abstractions.NullLogger<SystemMonitor>.Instance),
@@ -516,10 +516,81 @@ public class RuleTests
         new CalendarMonitor(cfg, Microsoft.Extensions.Logging.Abstractions.NullLogger<CalendarMonitor>.Instance),
         new ObsMonitor(cfg, Microsoft.Extensions.Logging.Abstractions.NullLogger<ObsMonitor>.Instance),
         new QuotaMonitor(Microsoft.Extensions.Logging.Abstractions.NullLogger<QuotaMonitor>.Instance),
-        new GitHubMonitor(Microsoft.Extensions.Logging.Abstractions.NullLogger<GitHubMonitor>.Instance),
+        gh ?? new GitHubMonitor(Microsoft.Extensions.Logging.Abstractions.NullLogger<GitHubMonitor>.Instance),
         new BatteryMonitor(Microsoft.Extensions.Logging.Abstractions.NullLogger<BatteryMonitor>.Instance),
         new PingMonitor(), new AudioControl(),
         Microsoft.Extensions.Logging.Abstractions.NullLogger<RuleEngine>.Instance, discord: discord);
+
+    private static GhSnapshot MyPrs(params GhPr[] prs) => new("me", 0, [], prs, 0, null);
+    private static GhPr Pr(string repo, int number, string title = "T") => new(repo, number, title, null, Draft: false, null, null, 0);
+
+    [Fact]
+    public void NewPullRequestsAreTheOnesFirstSeenAfterTheFirstReadingWithinTenMinutes()
+    {
+        var gh = new GitHubMonitor(Microsoft.Extensions.Logging.Abstractions.NullLogger<GitHubMonitor>.Instance);
+        const long t0 = 1_000_000_000;
+        gh.Observe(MyPrs(Pr("me/app", 1)), t0);
+        Assert.Empty(gh.NewPrs(t0)); // open when the agent started: not new
+
+        gh.Observe(MyPrs(Pr("me/app", 2), Pr("me/app", 1)), t0 + 180_000);
+        Assert.Equal([2], gh.NewPrs(t0 + 180_000).Select(p => p.Number));
+
+        // #1 drops out of the list and comes back: still not new; #2 stops being new after ten minutes
+        gh.Observe(MyPrs(Pr("me/app", 2)), t0 + 360_000);
+        gh.Observe(MyPrs(Pr("me/app", 3), Pr("me/app", 2), Pr("me/app", 1)), t0 + 540_000);
+        Assert.Equal([3, 2], gh.NewPrs(t0 + 540_000).Select(p => p.Number));
+        Assert.Equal([3], gh.NewPrs(t0 + 180_000 + GitHubMonitor.NewPrWindowMs).Select(p => p.Number));
+
+        // the same number in another repository is another pull request
+        gh.Observe(MyPrs(Pr("me/web", 1), Pr("me/app", 1)), t0 + 600_000);
+        Assert.Equal([("me/web", 1)], gh.NewPrs(t0 + 600_000).Select(p => (p.Repo, p.Number)));
+    }
+
+    [Fact]
+    public void NewPullRequestRuleNotifiesForEachNewOneInMatchingRepositories()
+    {
+        var dir = Path.Combine(Path.GetTempPath(), $"phonebox-rule-prnew-{Guid.NewGuid():N}");
+        Directory.CreateDirectory(dir);
+        PushStore? push = null;
+        try
+        {
+            var cfgPath = Path.Combine(dir, "config.json");
+            File.WriteAllText(cfgPath, """
+            { "rules": [ { "id": "pr", "name": "PR", "when": "pr-new", "match": "app", "then": "notify", "text": "{detail}" } ] }
+            """);
+            var cfg = new ConfigStore(cfgPath);
+            Assert.Equal("pr-new", cfg.Get().Rules.Single(r => r.Id == "pr").When); // a known trigger: kept on load
+            push = new PushStore(Microsoft.Extensions.Logging.Abstractions.NullLogger<PushStore>.Instance, Path.Combine(dir, "push.json"));
+            var gh = new GitHubMonitor(Microsoft.Extensions.Logging.Abstractions.NullLogger<GitHubMonitor>.Instance);
+            var engine = NewEngine(cfg, push, gh: gh);
+            var now = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+            string[] Notes(long seq) => push.Since(seq).Where(e => e.Kind == "notify").Select(e => e.Data!.Value.GetProperty("text").GetString()!).ToArray();
+
+            gh.Observe(MyPrs(Pr("me/app", 1)), now - 60_000);
+            var seq = push.Seq;
+            engine.Evaluate();
+            Assert.Empty(Notes(seq));
+
+            gh.Observe(MyPrs(Pr("me/web", 7), Pr("me/app", 2, "Fix the call"), Pr("me/app", 1)), now);
+            seq = push.Seq;
+            engine.Evaluate();
+            Assert.Equal(["New PR: me/app#2 Fix the call"], Notes(seq)); // me/web does not match "app"
+
+            seq = push.Seq;
+            engine.Evaluate();
+            Assert.Empty(Notes(seq)); // still active, nothing new
+
+            gh.Observe(MyPrs(Pr("me/app", 3, "Second"), Pr("me/app", 2, "Fix the call"), Pr("me/app", 1)), now);
+            seq = push.Seq;
+            engine.Evaluate();
+            Assert.Equal(["New PR: me/app#3 Second"], Notes(seq)); // a second one while the rule holds acts again
+        }
+        finally
+        {
+            push?.Dispose();
+            Directory.Delete(dir, true);
+        }
+    }
 
     [Theory]
     [InlineData("08:30-typo", 8, 30, false)]
