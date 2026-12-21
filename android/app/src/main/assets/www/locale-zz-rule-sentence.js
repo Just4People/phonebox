@@ -59,6 +59,7 @@ window.PhoneBoxLocaleData = Object.assign(pbNightMerge(window.PhoneBoxLocaleData
       "s.r.sn.c.quota-stale": "an AI quota has had no update for {n} min",
       "s.r.sn.c.review-requested": "a GitHub review is requested",
       "s.r.sn.c.ci-failed": "CI fails on one of your pull requests",
+      "s.r.sn.c.pr-new": "a new pull request of yours appears",
       "s.r.sn.c.battery-low": "a device battery is at {n}% or lower and not charging",
       "s.r.sn.c.ping-high": "the network is slow (ping {n} ms or more) or unreachable",
       "s.r.sn.c.website-down": "a website is down",
@@ -125,6 +126,7 @@ window.PhoneBoxLocaleData = Object.assign(pbNightMerge(window.PhoneBoxLocaleData
       "s.r.sn.c.quota-stale": "bir AI kotası {n} dk güncellenmedi",
       "s.r.sn.c.review-requested": "bir GitHub incelemesi isteniyor",
       "s.r.sn.c.ci-failed": "CI, pull request'lerinizden birinde başarısız oluyor",
+      "s.r.sn.c.pr-new": "yeni bir pull request'iniz ortaya çıkıyor",
       "s.r.sn.c.battery-low": "bir cihazın pili %{n} veya daha düşük ve şarj olmuyor",
       "s.r.sn.c.ping-high": "ağ yavaş (ping {n} ms veya daha yüksek) ya da erişilemiyor",
       "s.r.sn.c.website-down": "bir web sitesi çalışmıyor",
@@ -133,6 +135,7 @@ window.PhoneBoxLocaleData = Object.assign(pbNightMerge(window.PhoneBoxLocaleData
       "s.r.sn.c.always": "her zaman"
     },
     "catalog": {
+      "a new pull request of mine appears": "yeni bir pull request'im ortaya çıkıyor",
       "an AI quota is left at or below": "bir AI kotasında kalan oran en fazla",
       "an AI quota has an error": "bir AI kotasında hata var",
       "an AI quota has not been updated for": "bir AI kotası şu süredir güncellenmedi:",
@@ -199,6 +202,7 @@ window.PhoneBoxLocaleData = Object.assign(pbNightMerge(window.PhoneBoxLocaleData
       "s.r.sn.c.quota-stale": "ein KI-Kontingent wurde {n} Min. nicht aktualisiert",
       "s.r.sn.c.review-requested": "ein GitHub-Review angefordert wird",
       "s.r.sn.c.ci-failed": "CI bei einem Ihrer Pull Requests fehlschlägt",
+      "s.r.sn.c.pr-new": "ein neuer Pull Request von Ihnen erscheint",
       "s.r.sn.c.battery-low": "der Akkustand eines Geräts {n} % oder weniger beträgt und nicht geladen wird",
       "s.r.sn.c.ping-high": "das Netzwerk langsam (Ping {n} ms oder mehr) oder nicht erreichbar ist",
       "s.r.sn.c.website-down": "eine Website nicht erreichbar ist",
@@ -207,6 +211,7 @@ window.PhoneBoxLocaleData = Object.assign(pbNightMerge(window.PhoneBoxLocaleData
       "s.r.sn.c.always": "immer"
     },
     "catalog": {
+      "a new pull request of mine appears": "ein neuer Pull Request von mir erscheint",
       "an AI quota is left at or below": "ein KI-Kontingent hat noch höchstens",
       "an AI quota has an error": "ein KI-Kontingent meldet einen Fehler",
       "an AI quota has not been updated for": "ein KI-Kontingent wurde nicht aktualisiert seit",
@@ -273,6 +278,7 @@ window.PhoneBoxLocaleData = Object.assign(pbNightMerge(window.PhoneBoxLocaleData
       "s.r.sn.c.quota-stale": "un quota d'IA n'a pas été mis à jour depuis {n} min",
       "s.r.sn.c.review-requested": "une revue GitHub est demandée",
       "s.r.sn.c.ci-failed": "la CI échoue sur l'une de vos pull requests",
+      "s.r.sn.c.pr-new": "une nouvelle pull request de votre part apparaît",
       "s.r.sn.c.battery-low": "la batterie d'un appareil est à {n} % ou moins et ne charge pas",
       "s.r.sn.c.ping-high": "le réseau est lent (ping de {n} ms ou plus) ou injoignable",
       "s.r.sn.c.website-down": "un site web est hors service",
@@ -281,6 +287,7 @@ window.PhoneBoxLocaleData = Object.assign(pbNightMerge(window.PhoneBoxLocaleData
       "s.r.sn.c.always": "toujours"
     },
     "catalog": {
+      "a new pull request of mine appears": "une nouvelle pull request de ma part apparaît",
       "an AI quota is left at or below": "un quota d'IA a au plus",
       "an AI quota has an error": "un quota d'IA a une erreur",
       "an AI quota has not been updated for": "un quota d'IA n'a pas été mis à jour depuis",
@@ -347,6 +354,7 @@ window.PhoneBoxLocaleData = Object.assign(pbNightMerge(window.PhoneBoxLocaleData
       "s.r.sn.c.quota-stale": "una cuota de IA lleva {n} min sin actualizarse",
       "s.r.sn.c.review-requested": "se ha solicitado una revisión en GitHub",
       "s.r.sn.c.ci-failed": "la CI falla en una de tus pull requests",
+      "s.r.sn.c.pr-new": "aparece una nueva pull request tuya",
       "s.r.sn.c.battery-low": "la batería de un dispositivo está al {n} % o menos y no se está cargando",
       "s.r.sn.c.ping-high": "la red va lenta (ping de {n} ms o más) o no se puede alcanzar",
       "s.r.sn.c.website-down": "un sitio web está caído",
@@ -355,6 +363,7 @@ window.PhoneBoxLocaleData = Object.assign(pbNightMerge(window.PhoneBoxLocaleData
       "s.r.sn.c.always": "siempre"
     },
     "catalog": {
+      "a new pull request of mine appears": "aparece una nueva pull request mía",
       "an AI quota is left at or below": "a una cuota de IA le quedan como máximo",
       "an AI quota has an error": "una cuota de IA tiene un error",
       "an AI quota has not been updated for": "una cuota de IA lleva sin actualizarse",
@@ -421,6 +430,7 @@ window.PhoneBoxLocaleData = Object.assign(pbNightMerge(window.PhoneBoxLocaleData
       "s.r.sn.c.quota-stale": "una quota AI non si aggiorna da {n} min",
       "s.r.sn.c.review-requested": "è stata richiesta una revisione su GitHub",
       "s.r.sn.c.ci-failed": "la CI non riesce su una delle tue pull request",
+      "s.r.sn.c.pr-new": "compare una tua nuova pull request",
       "s.r.sn.c.battery-low": "la batteria di un dispositivo è al {n}% o meno e non è in carica",
       "s.r.sn.c.ping-high": "la rete è lenta (ping di {n} ms o più) o non raggiungibile",
       "s.r.sn.c.website-down": "un sito web non è raggiungibile",
@@ -429,6 +439,7 @@ window.PhoneBoxLocaleData = Object.assign(pbNightMerge(window.PhoneBoxLocaleData
       "s.r.sn.c.always": "sempre"
     },
     "catalog": {
+      "a new pull request of mine appears": "compare una mia nuova pull request",
       "an AI quota is left at or below": "a una quota AI restano al massimo",
       "an AI quota has an error": "una quota AI ha un errore",
       "an AI quota has not been updated for": "una quota AI non si aggiorna da",
@@ -495,6 +506,7 @@ window.PhoneBoxLocaleData = Object.assign(pbNightMerge(window.PhoneBoxLocaleData
       "s.r.sn.c.quota-stale": "uma cota de IA não é atualizada há {n} min",
       "s.r.sn.c.review-requested": "uma revisão do GitHub foi solicitada",
       "s.r.sn.c.ci-failed": "o CI falha em um dos seus pull requests",
+      "s.r.sn.c.pr-new": "aparece um novo pull request seu",
       "s.r.sn.c.battery-low": "a bateria de um dispositivo está em {n}% ou menos e não está carregando",
       "s.r.sn.c.ping-high": "a rede está lenta (ping de {n} ms ou mais) ou inacessível",
       "s.r.sn.c.website-down": "um site está fora do ar",
@@ -503,6 +515,7 @@ window.PhoneBoxLocaleData = Object.assign(pbNightMerge(window.PhoneBoxLocaleData
       "s.r.sn.c.always": "sempre"
     },
     "catalog": {
+      "a new pull request of mine appears": "aparece um novo pull request meu",
       "an AI quota is left at or below": "uma cota de IA tem no máximo",
       "an AI quota has an error": "uma cota de IA tem um erro",
       "an AI quota has not been updated for": "uma cota de IA não é atualizada há",
@@ -569,6 +582,7 @@ window.PhoneBoxLocaleData = Object.assign(pbNightMerge(window.PhoneBoxLocaleData
       "s.r.sn.c.quota-stale": "uma cota de IA não é atualizada há {n} min",
       "s.r.sn.c.review-requested": "uma revisão no GitHub foi solicitada",
       "s.r.sn.c.ci-failed": "o CI falha em um dos seus pull requests",
+      "s.r.sn.c.pr-new": "aparece um novo pull request seu",
       "s.r.sn.c.battery-low": "a bateria de um dispositivo está em {n}% ou menos e não está carregando",
       "s.r.sn.c.ping-high": "a rede está lenta (ping de {n} ms ou mais) ou inacessível",
       "s.r.sn.c.website-down": "um site está fora do ar",
@@ -577,6 +591,7 @@ window.PhoneBoxLocaleData = Object.assign(pbNightMerge(window.PhoneBoxLocaleData
       "s.r.sn.c.always": "sempre"
     },
     "catalog": {
+      "a new pull request of mine appears": "aparece um novo pull request meu",
       "an AI quota is left at or below": "uma cota de IA tem no máximo",
       "an AI quota has an error": "uma cota de IA tem um erro",
       "an AI quota has not been updated for": "uma cota de IA não é atualizada há",
@@ -643,6 +658,7 @@ window.PhoneBoxLocaleData = Object.assign(pbNightMerge(window.PhoneBoxLocaleData
       "s.r.sn.c.quota-stale": "o cotă AI nu s-a actualizat de {n} min",
       "s.r.sn.c.review-requested": "se solicită un review pe GitHub",
       "s.r.sn.c.ci-failed": "CI eșuează pe unul dintre pull request-urile tale",
+      "s.r.sn.c.pr-new": "apare un pull request nou de-al tău",
       "s.r.sn.c.battery-low": "bateria unui dispozitiv este la {n}% sau mai puțin și nu se încarcă",
       "s.r.sn.c.ping-high": "rețeaua este lentă (ping de {n} ms sau mai mult) sau inaccesibilă",
       "s.r.sn.c.website-down": "un site web este căzut",
@@ -651,6 +667,7 @@ window.PhoneBoxLocaleData = Object.assign(pbNightMerge(window.PhoneBoxLocaleData
       "s.r.sn.c.always": "întotdeauna"
     },
     "catalog": {
+      "a new pull request of mine appears": "apare un pull request nou de-al meu",
       "an AI quota is left at or below": "o cotă AI mai are cel mult",
       "an AI quota has an error": "o cotă AI are o eroare",
       "an AI quota has not been updated for": "o cotă AI nu s-a actualizat de",
@@ -717,6 +734,7 @@ window.PhoneBoxLocaleData = Object.assign(pbNightMerge(window.PhoneBoxLocaleData
       "s.r.sn.c.quota-stale": "een AI-quotum is {n} min niet bijgewerkt",
       "s.r.sn.c.review-requested": "er is een GitHub-review aangevraagd",
       "s.r.sn.c.ci-failed": "CI mislukt bij een van je pull requests",
+      "s.r.sn.c.pr-new": "er een nieuwe pull request van je verschijnt",
       "s.r.sn.c.battery-low": "de accu van een apparaat staat op {n}% of lager en wordt niet opgeladen",
       "s.r.sn.c.ping-high": "het netwerk is traag (ping van {n} ms of meer) of onbereikbaar",
       "s.r.sn.c.website-down": "een website is offline",
@@ -725,6 +743,7 @@ window.PhoneBoxLocaleData = Object.assign(pbNightMerge(window.PhoneBoxLocaleData
       "s.r.sn.c.always": "altijd"
     },
     "catalog": {
+      "a new pull request of mine appears": "er verschijnt een nieuwe pull request van mij",
       "an AI quota is left at or below": "een AI-quotum heeft nog maximaal",
       "an AI quota has an error": "een AI-quotum heeft een fout",
       "an AI quota has not been updated for": "een AI-quotum is niet bijgewerkt sinds",
@@ -791,6 +810,7 @@ window.PhoneBoxLocaleData = Object.assign(pbNightMerge(window.PhoneBoxLocaleData
       "s.r.sn.c.quota-stale": "kwota AI nie była aktualizowana od {n} min",
       "s.r.sn.c.review-requested": "poproszono o recenzję na GitHubie",
       "s.r.sn.c.ci-failed": "CI nie przechodzi w jednym z Twoich pull requestów",
+      "s.r.sn.c.pr-new": "pojawia się Twój nowy pull request",
       "s.r.sn.c.battery-low": "bateria urządzenia ma {n}% lub mniej i się nie ładuje",
       "s.r.sn.c.ping-high": "sieć jest wolna (ping {n} ms lub więcej) albo niedostępna",
       "s.r.sn.c.website-down": "strona internetowa nie działa",
@@ -799,6 +819,7 @@ window.PhoneBoxLocaleData = Object.assign(pbNightMerge(window.PhoneBoxLocaleData
       "s.r.sn.c.always": "zawsze"
     },
     "catalog": {
+      "a new pull request of mine appears": "pojawia się mój nowy pull request",
       "an AI quota is left at or below": "kwota AI pozostała na poziomie co najwyżej",
       "an AI quota has an error": "kwota AI ma błąd",
       "an AI quota has not been updated for": "kwota AI nie była aktualizowana od",
@@ -865,6 +886,7 @@ window.PhoneBoxLocaleData = Object.assign(pbNightMerge(window.PhoneBoxLocaleData
       "s.r.sn.c.quota-stale": "квота ИИ не обновлялась {n} мин",
       "s.r.sn.c.review-requested": "запрошено ревью на GitHub",
       "s.r.sn.c.ci-failed": "CI падает в одном из ваших пул-реквестов",
+      "s.r.sn.c.pr-new": "появляется ваш новый пул-реквест",
       "s.r.sn.c.battery-low": "заряд батареи устройства {n}% или ниже, и оно не заряжается",
       "s.r.sn.c.ping-high": "сеть медленная (пинг {n} мс или больше) или недоступна",
       "s.r.sn.c.website-down": "сайт недоступен",
@@ -873,6 +895,7 @@ window.PhoneBoxLocaleData = Object.assign(pbNightMerge(window.PhoneBoxLocaleData
       "s.r.sn.c.always": "всегда"
     },
     "catalog": {
+      "a new pull request of mine appears": "появляется мой новый пул-реквест",
       "an AI quota is left at or below": "у квоты ИИ осталось не более",
       "an AI quota has an error": "у квоты ИИ ошибка",
       "an AI quota has not been updated for": "квота ИИ не обновлялась",
@@ -939,6 +962,7 @@ window.PhoneBoxLocaleData = Object.assign(pbNightMerge(window.PhoneBoxLocaleData
       "s.r.sn.c.quota-stale": "ένα όριο AI δεν έχει ενημερωθεί εδώ και {n} λεπτά",
       "s.r.sn.c.review-requested": "ζητήθηκε review στο GitHub",
       "s.r.sn.c.ci-failed": "το CI αποτυγχάνει σε ένα από τα pull request σου",
+      "s.r.sn.c.pr-new": "εμφανίζεται ένα νέο pull request σου",
       "s.r.sn.c.battery-low": "η μπαταρία μιας συσκευής είναι στο {n}% ή χαμηλότερα και δεν φορτίζει",
       "s.r.sn.c.ping-high": "το δίκτυο είναι αργό (ping {n} ms ή περισσότερο) ή μη προσβάσιμο",
       "s.r.sn.c.website-down": "ένας ιστότοπος είναι εκτός λειτουργίας",
@@ -947,6 +971,7 @@ window.PhoneBoxLocaleData = Object.assign(pbNightMerge(window.PhoneBoxLocaleData
       "s.r.sn.c.always": "πάντα"
     },
     "catalog": {
+      "a new pull request of mine appears": "εμφανίζεται ένα νέο pull request μου",
       "an AI quota is left at or below": "ένα όριο AI έχει απομείνει το πολύ",
       "an AI quota has an error": "ένα όριο AI έχει σφάλμα",
       "an AI quota has not been updated for": "ένα όριο AI δεν έχει ενημερωθεί εδώ και",
@@ -1013,6 +1038,7 @@ window.PhoneBoxLocaleData = Object.assign(pbNightMerge(window.PhoneBoxLocaleData
       "s.r.sn.c.quota-stale": "hạn mức AI chưa được cập nhật trong {n} phút",
       "s.r.sn.c.review-requested": "có yêu cầu review trên GitHub",
       "s.r.sn.c.ci-failed": "CI lỗi trên một trong các pull request của bạn",
+      "s.r.sn.c.pr-new": "xuất hiện một pull request mới của bạn",
       "s.r.sn.c.battery-low": "pin một thiết bị từ {n}% trở xuống và không đang sạc",
       "s.r.sn.c.ping-high": "mạng chậm (ping từ {n} ms trở lên) hoặc không kết nối được",
       "s.r.sn.c.website-down": "một trang web không truy cập được",
@@ -1021,6 +1047,7 @@ window.PhoneBoxLocaleData = Object.assign(pbNightMerge(window.PhoneBoxLocaleData
       "s.r.sn.c.always": "luôn luôn"
     },
     "catalog": {
+      "a new pull request of mine appears": "xuất hiện một pull request mới của tôi",
       "an AI quota is left at or below": "hạn mức AI còn lại không quá",
       "an AI quota has an error": "hạn mức AI gặp lỗi",
       "an AI quota has not been updated for": "hạn mức AI chưa được cập nhật trong",
@@ -1087,6 +1114,7 @@ window.PhoneBoxLocaleData = Object.assign(pbNightMerge(window.PhoneBoxLocaleData
       "s.r.sn.c.quota-stale": "AI 配额已有 {n} 分钟未更新",
       "s.r.sn.c.review-requested": "有 GitHub 评审请求",
       "s.r.sn.c.ci-failed": "你的某个 PR 的 CI 失败",
+      "s.r.sn.c.pr-new": "你有新的 PR 出现",
       "s.r.sn.c.battery-low": "有设备电量不高于 {n}% 且未在充电",
       "s.r.sn.c.ping-high": "网络很慢（ping 达到 {n} ms 或更高）或无法连接",
       "s.r.sn.c.website-down": "有网站无法访问",
@@ -1095,6 +1123,7 @@ window.PhoneBoxLocaleData = Object.assign(pbNightMerge(window.PhoneBoxLocaleData
       "s.r.sn.c.always": "始终"
     },
     "catalog": {
+      "a new pull request of mine appears": "我有新的 PR 出现",
       "an AI quota is left at or below": "AI 配额剩余不高于",
       "an AI quota has an error": "AI 配额出错",
       "an AI quota has not been updated for": "AI 配额未更新的时间超过",
@@ -1161,6 +1190,7 @@ window.PhoneBoxLocaleData = Object.assign(pbNightMerge(window.PhoneBoxLocaleData
       "s.r.sn.c.quota-stale": "AI の利用枠が {n} 分間更新されていない",
       "s.r.sn.c.review-requested": "GitHub でレビューが依頼されている",
       "s.r.sn.c.ci-failed": "自分のプルリクエストの CI が失敗している",
+      "s.r.sn.c.pr-new": "自分の新しいプルリクエストが現れた",
       "s.r.sn.c.battery-low": "デバイスのバッテリー残量が {n}% 以下で、充電中ではない",
       "s.r.sn.c.ping-high": "ネットワークが遅い（ping が {n} ms 以上）か、接続できない",
       "s.r.sn.c.website-down": "ウェブサイトがダウンしている",
@@ -1169,6 +1199,7 @@ window.PhoneBoxLocaleData = Object.assign(pbNightMerge(window.PhoneBoxLocaleData
       "s.r.sn.c.always": "常に"
     },
     "catalog": {
+      "a new pull request of mine appears": "自分の新しいプルリクエストが現れた",
       "an AI quota is left at or below": "AI の利用枠の残りが次以下",
       "an AI quota has an error": "AI の利用枠でエラーが発生",
       "an AI quota has not been updated for": "AI の利用枠が更新されていない時間",
@@ -1235,6 +1266,7 @@ window.PhoneBoxLocaleData = Object.assign(pbNightMerge(window.PhoneBoxLocaleData
       "s.r.sn.c.quota-stale": "AI 할당량이 {n}분 동안 업데이트되지 않음",
       "s.r.sn.c.review-requested": "GitHub 리뷰가 요청된",
       "s.r.sn.c.ci-failed": "내 풀 요청 중 하나에서 CI가 실패한",
+      "s.r.sn.c.pr-new": "내 새 풀 요청이 나타난",
       "s.r.sn.c.battery-low": "기기 배터리가 {n}% 이하이고 충전 중이 아닌",
       "s.r.sn.c.ping-high": "네트워크가 느리거나(ping {n} ms 이상) 연결할 수 없는",
       "s.r.sn.c.website-down": "웹사이트가 다운된",
@@ -1243,6 +1275,7 @@ window.PhoneBoxLocaleData = Object.assign(pbNightMerge(window.PhoneBoxLocaleData
       "s.r.sn.c.always": "항상 참인"
     },
     "catalog": {
+      "a new pull request of mine appears": "내 새 풀 요청이 나타남",
       "an AI quota is left at or below": "AI 할당량이 남은 정도가 다음 이하",
       "an AI quota has an error": "AI 할당량에 오류가 있음",
       "an AI quota has not been updated for": "AI 할당량이 업데이트되지 않은 시간",
@@ -1309,6 +1342,7 @@ window.PhoneBoxLocaleData = Object.assign(pbNightMerge(window.PhoneBoxLocaleData
       "s.r.sn.c.quota-stale": "kuota AI tidak diperbarui selama {n} mnt",
       "s.r.sn.c.review-requested": "ada permintaan review GitHub",
       "s.r.sn.c.ci-failed": "CI gagal pada salah satu pull request Anda",
+      "s.r.sn.c.pr-new": "pull request baru Anda muncul",
       "s.r.sn.c.battery-low": "baterai sebuah perangkat {n}% atau lebih rendah dan tidak mengisi daya",
       "s.r.sn.c.ping-high": "jaringan lambat (ping {n} ms atau lebih) atau tidak terjangkau",
       "s.r.sn.c.website-down": "sebuah situs web down",
@@ -1317,6 +1351,7 @@ window.PhoneBoxLocaleData = Object.assign(pbNightMerge(window.PhoneBoxLocaleData
       "s.r.sn.c.always": "selalu"
     },
     "catalog": {
+      "a new pull request of mine appears": "pull request baru saya muncul",
       "an AI quota is left at or below": "kuota AI tersisa sebanyak atau di bawah",
       "an AI quota has an error": "kuota AI mengalami kesalahan",
       "an AI quota has not been updated for": "kuota AI tidak diperbarui selama",
@@ -1383,6 +1418,7 @@ window.PhoneBoxLocaleData = Object.assign(pbNightMerge(window.PhoneBoxLocaleData
       "s.r.sn.c.quota-stale": "โควตา AI ไม่ได้อัปเดตมา {n} นาที",
       "s.r.sn.c.review-requested": "มีคำขอรีวิวบน GitHub",
       "s.r.sn.c.ci-failed": "CI ล้มเหลวใน pull request ของคุณ",
+      "s.r.sn.c.pr-new": "มี pull request ใหม่ของคุณปรากฏขึ้น",
       "s.r.sn.c.battery-low": "แบตเตอรี่ของอุปกรณ์เหลือ {n}% หรือต่ำกว่าและไม่ได้ชาร์จ",
       "s.r.sn.c.ping-high": "เครือข่ายช้า (ping {n} ms ขึ้นไป) หรือเข้าถึงไม่ได้",
       "s.r.sn.c.website-down": "เว็บไซต์ล่ม",
@@ -1391,6 +1427,7 @@ window.PhoneBoxLocaleData = Object.assign(pbNightMerge(window.PhoneBoxLocaleData
       "s.r.sn.c.always": "เสมอ"
     },
     "catalog": {
+      "a new pull request of mine appears": "มี pull request ใหม่ของฉันปรากฏขึ้น",
       "an AI quota is left at or below": "โควตา AI เหลือไม่เกิน",
       "an AI quota has an error": "โควตา AI มีข้อผิดพลาด",
       "an AI quota has not been updated for": "โควตา AI ไม่ได้อัปเดตมาแล้ว",
@@ -1457,6 +1494,7 @@ window.PhoneBoxLocaleData = Object.assign(pbNightMerge(window.PhoneBoxLocaleData
       "s.r.sn.c.quota-stale": "квота AI не оновлювалася {n} хв",
       "s.r.sn.c.review-requested": "запитано рев’ю на GitHub",
       "s.r.sn.c.ci-failed": "CI завершується помилкою в одному з ваших запитів на злиття",
+      "s.r.sn.c.pr-new": "з'являється ваш новий запит на злиття",
       "s.r.sn.c.battery-low": "заряд батареї пристрою {n}% або нижче, і він не заряджається",
       "s.r.sn.c.ping-high": "мережа повільна (пінг {n} мс або більше) або недоступна",
       "s.r.sn.c.website-down": "вебсайт не працює",
@@ -1465,6 +1503,7 @@ window.PhoneBoxLocaleData = Object.assign(pbNightMerge(window.PhoneBoxLocaleData
       "s.r.sn.c.always": "завжди"
     },
     "catalog": {
+      "a new pull request of mine appears": "з'являється мій новий запит на злиття",
       "an AI quota is left at or below": "у квоти AI залишилося не більше",
       "an AI quota has an error": "у квоти AI сталася помилка",
       "an AI quota has not been updated for": "квота AI не оновлювалася",
@@ -1531,6 +1570,7 @@ window.PhoneBoxLocaleData = Object.assign(pbNightMerge(window.PhoneBoxLocaleData
       "s.r.sn.c.quota-stale": "एक AI कोटा {n} मिनट से अपडेट नहीं हुआ",
       "s.r.sn.c.review-requested": "GitHub पर रिव्यू का अनुरोध किया गया है",
       "s.r.sn.c.ci-failed": "आपके किसी पुल रिक्वेस्ट पर CI विफल हो गया है",
+      "s.r.sn.c.pr-new": "आपका कोई नया पुल रिक्वेस्ट दिखाई देता है",
       "s.r.sn.c.battery-low": "किसी डिवाइस की बैटरी {n}% या उससे कम है और चार्ज नहीं हो रही",
       "s.r.sn.c.ping-high": "नेटवर्क धीमा है (पिंग {n} ms या अधिक) या पहुँच से बाहर है",
       "s.r.sn.c.website-down": "कोई वेबसाइट डाउन है",
@@ -1539,6 +1579,7 @@ window.PhoneBoxLocaleData = Object.assign(pbNightMerge(window.PhoneBoxLocaleData
       "s.r.sn.c.always": "हमेशा"
     },
     "catalog": {
+      "a new pull request of mine appears": "मेरा कोई नया पुल रिक्वेस्ट दिखाई देता है",
       "an AI quota is left at or below": "एक AI कोटे में बचा हुआ हिस्सा अधिकतम",
       "an AI quota has an error": "एक AI कोटा में त्रुटि है",
       "an AI quota has not been updated for": "एक AI कोटा अपडेट नहीं हुआ है",
@@ -1605,6 +1646,7 @@ window.PhoneBoxLocaleData = Object.assign(pbNightMerge(window.PhoneBoxLocaleData
       "s.r.sn.c.quota-stale": "AI kvóta se {n} min neaktualizovala",
       "s.r.sn.c.review-requested": "je požadována kontrola na GitHubu",
       "s.r.sn.c.ci-failed": "CI selže u jednoho z vašich pull requestů",
+      "s.r.sn.c.pr-new": "se objeví váš nový pull request",
       "s.r.sn.c.battery-low": "baterie zařízení má {n} % nebo méně a nenabíjí se",
       "s.r.sn.c.ping-high": "síť je pomalá (ping {n} ms nebo více) nebo nedostupná",
       "s.r.sn.c.website-down": "web je nedostupný",
@@ -1613,6 +1655,7 @@ window.PhoneBoxLocaleData = Object.assign(pbNightMerge(window.PhoneBoxLocaleData
       "s.r.sn.c.always": "vždy"
     },
     "catalog": {
+      "a new pull request of mine appears": "objeví se můj nový pull request",
       "an AI quota is left at or below": "AI kvótě zbývá nejvýše",
       "an AI quota has an error": "AI kvóta hlásí chybu",
       "an AI quota has not been updated for": "AI kvóta se neaktualizovala",
@@ -1679,6 +1722,7 @@ window.PhoneBoxLocaleData = Object.assign(pbNightMerge(window.PhoneBoxLocaleData
       "s.r.sn.c.quota-stale": "لم تُحدَّث حصة الذكاء الاصطناعي منذ {n} دقيقة",
       "s.r.sn.c.review-requested": "تُطلب مراجعة على GitHub",
       "s.r.sn.c.ci-failed": "يفشل CI في أحد طلبات السحب الخاصة بك",
+      "s.r.sn.c.pr-new": "يظهر طلب سحب جديد خاص بك",
       "s.r.sn.c.battery-low": "تبلغ بطارية أحد الأجهزة {n}% أو أقل وهو غير قيد الشحن",
       "s.r.sn.c.ping-high": "تكون الشبكة بطيئة (زمن الاستجابة {n} مللي ثانية أو أكثر) أو يتعذر الوصول إليها",
       "s.r.sn.c.website-down": "يتوقف موقع ويب عن العمل",
@@ -1687,6 +1731,7 @@ window.PhoneBoxLocaleData = Object.assign(pbNightMerge(window.PhoneBoxLocaleData
       "s.r.sn.c.always": "دائمًا"
     },
     "catalog": {
+      "a new pull request of mine appears": "يظهر طلب سحب جديد خاص بي",
       "an AI quota is left at or below": "تبقى في حصة الذكاء الاصطناعي نسبة أقصاها",
       "an AI quota has an error": "حدث خطأ في حصة الذكاء الاصطناعي",
       "an AI quota has not been updated for": "لم تُحدَّث حصة الذكاء الاصطناعي منذ",
@@ -1753,6 +1798,7 @@ window.PhoneBoxLocaleData = Object.assign(pbNightMerge(window.PhoneBoxLocaleData
       "s.r.sn.c.quota-stale": "سهمیه هوش مصنوعی {n} دقیقه به‌روزرسانی نشده است",
       "s.r.sn.c.review-requested": "درخواست بازبینی در GitHub ثبت شده است",
       "s.r.sn.c.ci-failed": "CI در یکی از درخواست‌های ادغام شما شکست می‌خورد",
+      "s.r.sn.c.pr-new": "یک درخواست ادغام جدید از شما ظاهر می‌شود",
       "s.r.sn.c.battery-low": "باتری یک دستگاه {n}% یا کمتر است و شارژ نمی‌شود",
       "s.r.sn.c.ping-high": "شبکه کند است (پینگ {n} میلی‌ثانیه یا بیشتر) یا در دسترس نیست",
       "s.r.sn.c.website-down": "یک وب‌سایت از کار افتاده است",
@@ -1761,6 +1807,7 @@ window.PhoneBoxLocaleData = Object.assign(pbNightMerge(window.PhoneBoxLocaleData
       "s.r.sn.c.always": "همیشه"
     },
     "catalog": {
+      "a new pull request of mine appears": "یک درخواست ادغام جدید از من ظاهر شود",
       "an AI quota is left at or below": "از سهمیه هوش مصنوعی حداکثر باقی مانده",
       "an AI quota has an error": "سهمیه هوش مصنوعی دچار خطا شده است",
       "an AI quota has not been updated for": "سهمیه هوش مصنوعی به‌روزرسانی نشده از",
@@ -1827,6 +1874,7 @@ window.PhoneBoxLocaleData = Object.assign(pbNightMerge(window.PhoneBoxLocaleData
       "s.r.sn.c.quota-stale": "AI 配額已有 {n} 分鐘未更新",
       "s.r.sn.c.review-requested": "GitHub 有待審查的請求",
       "s.r.sn.c.ci-failed": "你的其中一個 Pull Request 的 CI 失敗",
+      "s.r.sn.c.pr-new": "你有新的 Pull Request 出現",
       "s.r.sn.c.battery-low": "有裝置的電量在 {n}% 以下且未充電",
       "s.r.sn.c.ping-high": "網路很慢（延遲 {n} ms 以上）或無法連線",
       "s.r.sn.c.website-down": "有網站無法連線",
@@ -1835,6 +1883,7 @@ window.PhoneBoxLocaleData = Object.assign(pbNightMerge(window.PhoneBoxLocaleData
       "s.r.sn.c.always": "一律"
     },
     "catalog": {
+      "a new pull request of mine appears": "我有新的 Pull Request 出現",
       "an AI quota is left at or below": "AI 配額剩餘不高於",
       "an AI quota has an error": "AI 配額發生錯誤",
       "an AI quota has not been updated for": "AI 配額未更新的時間超過",

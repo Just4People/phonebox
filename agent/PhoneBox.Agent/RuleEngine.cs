@@ -273,6 +273,9 @@ public sealed class RuleEngine(ConfigStore config, PushStore push, SessionMonito
     internal static int SustainSec(RuleConfig rule) =>
         rule.ForSec > 0 ? rule.ForSec : rule.Uses("cpu-above") || rule.Uses("cpu-temp-above") ? CpuSustainSec : 0;
 
+    /// <summary>What a "pr-new" rule says about a pull request: "New PR: owner/repo#12 Title".</summary>
+    internal static string NewPrDetail(GhPr p) => $"New PR: {p.Repo}#{p.Number} {p.Title}".TrimEnd();
+
     /// <summary>"A calendar event starts in N minutes": 10 by default, 1 to 120.</summary>
     internal static int CalendarSoonMinutes(double? value) => (int)Math.Clamp(Math.Round(value ?? 10), 1, 120);
 
@@ -453,6 +456,17 @@ public sealed class RuleEngine(ConfigStore config, PushStore push, SessionMonito
                 var pr = (github.Snapshot()?.MyPrs ?? []).FirstOrDefault(p => p.Ci?.ToUpperInvariant() is "FAILURE" or "ERROR"
                     && (names.Length == 0 || names.Any(n => p.Repo.Contains(n, StringComparison.OrdinalIgnoreCase))));
                 return pr is null ? (false, "") : (true, $"CI failed: {pr.Repo}#{pr.Number}");
+            }
+            case "pr-new":
+            {
+                // one of the user's pull requests showed up in the last 10 minutes; each pull request is a subject of its
+                // own, so a second one while the rule holds acts again, for that one
+                var fresh = github.NewPrs(DateTimeOffset.UtcNow.ToUnixTimeMilliseconds())
+                    .Where(p => names.Length == 0 || names.Any(n => p.Repo.Contains(n, StringComparison.OrdinalIgnoreCase)))
+                    .ToList();
+                if (fresh.Count == 0) return (false, "");
+                subjects = fresh.Select(p => (GitHubMonitor.PrKey(p), NewPrDetail(p))).ToList();
+                return (true, string.Join(" · ", fresh.Select(NewPrDetail)));
             }
             case "battery-low":
             {
