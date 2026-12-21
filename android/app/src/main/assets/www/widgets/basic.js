@@ -1,4 +1,4 @@
-import { $, API, D, LEVEL_COLOR, alarmWake, isWorkBuddyApproval, approvals, lightOf, phoneMediaArt, phoneMediaControl, phoneMediaPlayers, phoneMediaPlayerIcon, selectPhoneMediaPlayer, openPhoneMediaPlayer, setPhoneMediaPlayerOrder, phoneAudio, phoneMute, phoneVolume, resolveMedia, setMediaChoice, LOCALE, mediaHtml, METRICS, PANEL_HEADERS, PREVIEW, Q_STYLE, S_ORDER, agentClock, ago, api, bridge, averageColor, buildLayout, buzz, cfg, chime, cfgVersion, chart, whiteChartDash, color, cssVar, currentProcessesSort, emit, fillIcon, fmtClock, clockPeriod, fmtDur, fmtHM, fmtMem, fmtReset, fmtTime, fmtValue, gotoProcesses, gpuMem, gpusOf, h, en, haptic, hasProcessesPage, hist, hour12, icon, keyButton, setKeyFace, labelled, levelOf, mediaPosMs, metricText, online, openSheet, paceInfo, pad, prRow, pushView, quotaProviders, quotaWanted, r1, swapGb, registerProcessesSorter, renderStatus, ringSvg, setArtColor, releaseArt, configMark, configReadSince, localWriteStored, setMediaState, setVolDragging, shortDur, shortGpu, cpuModel, cpuSensors, gpuFan, gpuPower, store, t, tick, toast, volDragging, wxBlock, wxDeg, wxIcon, emo, rich, tp, tpv, quotaText, providersFor, pages, curPage, mainCount, gotoPageRef, tapPlayPause, endPlayHold, seekMedia, notePic } from '../main.js';
+import { $, API, D, LEVEL_COLOR, alarmWake, isWorkBuddyApproval, approvals, lightOf, phoneMediaArt, phoneMediaControl, phoneMediaPlayers, phoneMediaPlayerIcon, selectPhoneMediaPlayer, openPhoneMediaPlayer, setPhoneMediaPlayerOrder, phoneAudio, phoneMute, phoneVolume, resolveMedia, setMediaChoice, LOCALE, mediaHtml, METRICS, metricOf, PANEL_HEADERS, PREVIEW, Q_STYLE, S_ORDER, scrollBehavior, agentClock, ago, api, bridge, averageColor, buildLayout, buzz, cfg, chime, cfgVersion, chart, whiteChartDash, color, cssVar, currentProcessesSort, emit, fillIcon, fmtClock, clockPeriod, fmtDur, fmtHM, fmtMem, fmtReset, fmtTime, fmtValue, gotoProcesses, gpuMem, gpusOf, h, en, haptic, hasProcessesPage, hist, hour12, icon, keyButton, setKeyFace, labelled, levelOf, mediaPosMs, metricText, online, openSheet, paceInfo, pad, prRow, pushView, quotaProviders, quotaWanted, r1, swapGb, registerProcessesSorter, renderStatus, ringSvg, setArtColor, releaseArt, configMark, configReadSince, localWriteStored, setMediaState, setVolDragging, shortDur, shortGpu, cpuModel, cpuSensors, degText, gpuFan, gpuPower, store, t, tick, toast, toolTitle, volDragging, wxBlock, wxDeg, wxIcon, emo, rich, tp, tpv, quotaText, providersFor, pages, curPage, mainCount, gotoPageRef, tapPlayPause, endPlayHold, seekMedia, notePic } from '../main.js';
 import { W } from '../registry.js';
 import { weekStartDay } from './time.js';
 import { invalidateDeckState, deckState, listenToggleButton, isSilencingSpeakers } from './controls.js';
@@ -46,7 +46,7 @@ function bindCpuDetails(box) {
       heading.textContent = current.cpuName || tp('CPU');
       const rows = [
         [tp('CPU load'), current.cpu != null ? `${Math.round(current.cpu)}%` : tp('Not reported')],
-        [tp('CPU temperature'), current.cpuTemp != null ? `${Math.round(current.cpuTemp)}°C` : tp('Unavailable')],
+        [tp('CPU temperature'), current.cpuTemp != null ? degText(current.cpuTemp) : tp('Unavailable')],
         [tp('CPU package power'), current.cpuPower != null ? `${Math.round(current.cpuPower)} W` : tp('Unavailable')],
         [tp('CPU cores power'), current.cpuCoresPower != null ? `${current.cpuCoresPower.toFixed(1)} W` : tp('Unavailable')],
         [tp('CPU core voltage'), current.cpuCoreVoltage != null ? `${current.cpuCoreVoltage.toFixed(3)} V` : tp('Unavailable')],
@@ -58,7 +58,7 @@ function bindCpuDetails(box) {
         const header = h('div', 'cpu-core-row cpu-core-header', h('span', null, tp('Core')), h('span', null, tp('Temperature')), h('span', null, tp('Clock')), h('span', null, tp('Load')));
         const cores = current.cpuCores.map((core) => h('div', 'cpu-core-row',
           h('span', null, `#${core.number}`),
-          h('span', null, core.temperature != null ? `${Math.round(core.temperature)}°C` : '—'),
+          h('span', null, core.temperature != null ? degText(core.temperature) : '—'),
           h('span', null, core.clockMhz != null ? `${(core.clockMhz / 1000).toFixed(2)} GHz` : '—'),
           h('span', null, core.load != null ? `${Math.round(core.load)}%` : '—')));
         content.push(h('div', 'cpu-core-list', header, ...cores));
@@ -225,6 +225,7 @@ W.media = {
   needs: ['state', 'fast', 'media'], // 'media': the agent reads the players every second while this is on screen
   create(box, { o, page, w }) {
     box.innerHTML = mediaHtml();
+    for (const name of ['aria-label', 'title']) box.querySelector('.m-swap').setAttribute(name, t('w.mediaSwitch'));
     box.classList.toggle('media-centered', o.align === 'center');
     box.classList.toggle('media-artwork-fit', o.artworkFit === 'fit');
     box.classList.toggle('media-no-volume', o.showVolume === false); // the volume row and its mute button stay out
@@ -821,17 +822,21 @@ function networkScaleFloor(kilobytesPerSec) {
   return Number.isFinite(bps) && bps > 0 ? bps : 0;
 }
 
+function metricLabel(m, key = 'label') {
+  return tp(m[key]) + (m.suffix || '');
+}
+
 W.stat = {
   needs: ['state'],
   create(box, { o }) {
-    const m = METRICS[o.metric] || METRICS.cpu;
+    const m = metricOf(o.metric, o) || METRICS.cpu;
     const floor = m.rate ? networkScaleFloor(o.netMinKBps) : 0;
     const ram = o.metric === 'ram';
     if (ram) box.classList.add('stat-ram');
     let c = color(m.color);
     box.style.setProperty('--c', c);
     const canvas = h('canvas');
-    const lbl = h('div', 't-label', tp(m.label));
+    const lbl = h('div', 't-label', metricLabel(m));
     const val = h('b', null, '—'), unit = h('small'), sub = h('div', 't-sub', ' ');
     box.append(canvas, lbl, h('div', 't-val', val, unit), sub);
     // "Show the model and more sensors": a CPU or GPU tile carries the model in the label, so the line below can hold
@@ -854,6 +859,7 @@ W.stat = {
         val.textContent = v;
         unit.textContent = u;
         if (o.metric === 'swap') lbl.textContent = load == null ? tp(m.label) : `${tp(m.label)} (${Math.round(load)}%)`;
+        else if (o.metric === 'disk') { const name = m.title(s); lbl.textContent = name ? `${tp(m.label)} · ${name}` : tp(m.label); }
         let line = m.sub?.(s);
         if (cpuTile) {
           const name = cpuModel(s.pc?.cpuName);
@@ -863,7 +869,7 @@ W.stat = {
           const g = s.pc?.gpu;
           const name = g?.name ? shortGpu(g.name).replace(/^GeForce\s+/i, '') : '';
           lbl.textContent = name ? `${tp(m.label)} · ${name}` : tp(m.label);
-          const sensors = [g?.temp != null ? `${Math.round(g.temp)}°C` : null, gpuPower(g), gpuFan(g)].filter(Boolean);
+          const sensors = [g?.temp != null ? degText(g.temp) : null, gpuPower(g), gpuFan(g)].filter(Boolean);
           if (g && sensors.length) line = sensors.join(' · ');
           // without any sensor the first line keeps METRICS' fallback, which already names the memory (Apple GPUs)
           const mem = sensors.length ? gpuMem(g) : null;
@@ -872,7 +878,7 @@ W.stat = {
           sub2.replaceChildren(h('bdi', null, more.join(' · ') || ' '));
         }
         sub.replaceChildren(h('bdi', null, line || ' '));
-        chart(canvas, [{ data: hist[m.hist || o.metric] || hist.cpu, color: c, max: Math.max(floor, m.max(s)) }]);
+        chart(canvas, [{ data: hist[m.hist || o.metric] || (m.hist ? [] : hist.cpu), color: c, max: Math.max(floor, m.max(s)) }]);
       },
     };
   },
@@ -881,10 +887,10 @@ W.stat = {
 W.gauge = {
   needs: ['state'],
   create(box, { o }) {
-    const m = METRICS[o.metric] || METRICS.cpu;
+    const m = metricOf(o.metric, o) || METRICS.cpu;
     box.style.setProperty('--q', color(m.color));
-    const dial = h('div', 'g-dial'), pct = h('div', 'g-val'), sub = h('div', 'g-sub');
-    box.append(dial, h('div', 'g-label', tp(m.label)), sub);
+    const dial = h('div', 'g-dial'), pct = h('div', 'g-val'), sub = h('div', 'g-sub'), lbl = h('div', 'g-label', metricLabel(m));
+    box.append(dial, lbl, sub);
     dial.append(pct);
     if (o.metric === 'cpu') bindCpuDetails(box);
     else if (o.metric === 'ram') bindProcessLink(box, 'mem');
@@ -896,7 +902,7 @@ W.gauge = {
         if (!s) return;
         const raw = m.pct ? m.pct(s) : m.val(s);
         const p = raw == null ? 0 : (raw / (m.pct ? 100 : m.max(s))) * 100;
-        const warn = m.hot ? (raw > m.hot[1] ? 'var(--err)' : raw > m.hot[0] ? 'var(--warn)' : '') : (p >= 95 ? 'var(--err)' : p >= 85 ? 'var(--warn)' : '');
+        const warn = m.highIsGood ? '' : m.hot ? (raw > m.hot[1] ? 'var(--err)' : raw > m.hot[0] ? 'var(--warn)' : '') : (p >= 95 ? 'var(--err)' : p >= 85 ? 'var(--warn)' : '');
         dial.style.setProperty('--qc', warn || 'var(--q)');
         // the ring is rebuilt only when it changes: a state frame arrives every second, and most leave it as it was
         const next = ringSvg(p);
@@ -908,6 +914,7 @@ W.gauge = {
         }
         const [v, u] = metricText(m, s);
         pct.replaceChildren(v, h('small', null, u));
+        if (o.metric === 'disk') { const name = m.title(s); lbl.textContent = name ? `${tp(m.label)} · ${name}` : tp(m.label); }
         sub.replaceChildren(h('bdi', null, m.sub?.(s) || ''));
       },
     };
@@ -922,11 +929,12 @@ W.chart = {
     const keys = requested.filter(known);
     const missing = [...new Set(requested.filter(k => typeof k === 'string' && !known(k)))].join(', ');
     if (!keys.length) keys.push('cpu');
-    const single = keys.length === 1 ? METRICS[keys[0]] : null;
+    const metrics = Object.fromEntries(keys.map((k) => [k, metricOf(k, o)]));
+    const single = keys.length === 1 ? metrics[keys[0]] : null;
     const isNet = keys.every((k) => k === 'down' || k === 'up');
     const floor = networkScaleFloor(o.netMinKBps);
-    const label = single ? tp(single.name) : isNet ? tp('Network') : keys.map((k) => tp(METRICS[k].name)).join(' · ');
-    box.style.setProperty('--c', color((single || METRICS[keys[0]]).color));
+    const label = single ? metricLabel(single, 'name') : isNet ? tp('Network') : keys.map((k) => metricLabel(metrics[k], 'name')).join(' · ');
+    box.style.setProperty('--c', color((single || metrics[keys[0]]).color));
     const head = h('div', 's-head', h('span', 's-label', label), h('span', 's-name', ''));
     const main = h('div', 's-main');
     const canvas = h('canvas');
@@ -940,7 +948,7 @@ W.chart = {
     if (keys.includes('cpu')) bindCpuDetails(box);
     else if (keys.includes('ram')) bindProcessLink(box, 'mem');
     return {
-      theme() { box.style.setProperty('--c', color((single || METRICS[keys[0]]).color)); },
+      theme() { box.style.setProperty('--c', color((single || metrics[keys[0]]).color)); },
       update() {
         const s = D.state;
         if (!s) return;
@@ -951,9 +959,9 @@ W.chart = {
         } else {
           const white = document.body.dataset.theme === 'white';
           main.replaceChildren(...keys.map((k, i) => {
-            const mm = METRICS[k];
+            const mm = metrics[k];
             const [v, u] = metricText(mm, s);
-            const e = h('span', 'multi', (k === 'down' ? '↓ ' : k === 'up' ? '↑ ' : tp(mm.label) + ' '), h('b', null, v + ' ' + u));
+            const e = h('span', 'multi', (k === 'down' ? '↓ ' : k === 'up' ? '↑ ' : metricLabel(mm) + ' '), h('b', null, v + ' ' + u));
             if (white) {
               const dash = whiteChartDash(i);
               const ns = 'http://www.w3.org/2000/svg';
@@ -973,11 +981,12 @@ W.chart = {
             }
             return e;
           }));
-          head.lastChild.textContent = isNet && s.ping ? tpv('Ping {ms} · loss {loss}%', { ms: s.ping.ms != null ? Math.round(s.ping.ms) + ' ' + tp('ms') : '—', loss: s.ping.lossPct }) : '';
+          head.lastChild.textContent = isNet && s.ping ? tpv('Ping {ms} · loss {loss}%', { ms: s.ping.ms != null ? Math.round(s.ping.ms) + ' ' + tp('ms') : '—', loss: s.ping.lossPct })
+            : metrics.pcbattery?.sub(s) || '';
         }
         chart(canvas, keys.map((k) => {
-          const m = METRICS[k];
-          return { data: hist[m.hist || k], color: color(m.color), max: Math.max(m.rate ? floor : 0, m.max(s)) };
+          const m = metrics[k];
+          return { data: hist[m.hist || k] || [], color: color(m.color), max: Math.max(m.rate ? floor : 0, m.max(s)) };
         }), { grid: true });
       },
     };
@@ -1054,9 +1063,17 @@ W.meters = {
 // A token count, short: 1.2M, 3.4k.
 const quotaTokens = (n) => n == null ? '—' : n >= 1e6 ? (n / 1e6).toFixed(1) + 'M' : n >= 1e3 ? (n / 1e3).toFixed(1) + 'k' : String(n);
 
+// The agent's fixed Copilot errors (QuotaMonitor.Copilot.cs); other providers' errors are shown as they come.
+const COPILOT_ERRORS = new Set([
+  'Run gh auth login to sign in to GitHub.',
+  'GitHub did not report usable Copilot quotas.',
+  'GitHub refused the Copilot quota request.',
+  'Could not reach GitHub for Copilot quotas.',
+]);
+
 // The card of one provider, shared by the quotas and CodexBar widgets in both layouts: the layout only changes how the
 // cards are placed, not what a card looks like.
-function quotaCard(p, { flex, sessionDetails }) {
+function quotaCard(p, { flex, sessionDetails, showRemaining = false }) {
   const limits = Array.isArray(p.limits) ? p.limits : [];
   const st = Q_STYLE[String(p.id || '').split('@')[0]] || { color: '#94a3b8', logo: '●' };
   const card = h('div', 'q-card' + (limits.length >= 4 ? ' q-card-compact' : ''));
@@ -1069,12 +1086,15 @@ function quotaCard(p, { flex, sessionDetails }) {
   rings.style.setProperty('--n', String(Math.max(1, limits.length)));
   for (const l of limits) {
     const pace = paceInfo(l);
+    const remPct = Math.max(0, Math.min(100, 100 - l.percent));
+    const shownPct = showRemaining ? remPct : l.percent;
+    const pacePos = pace?.elapsed != null ? (showRemaining ? 1 - pace.elapsed : pace.elapsed) : undefined;
     const dial = h('div', 'q-dial');
     if (l.percent >= 95 || l.severity === 'critical') dial.style.setProperty('--qc', 'var(--err)');
     else if (l.percent >= 80 || l.severity === 'warning') dial.style.setProperty('--qc', 'var(--warn)');
-    dial.innerHTML = ringSvg(l.percent, pace?.elapsed); // numbers only
-    dial.appendChild(h('div', 'q-pct', String(Math.round(l.percent)), h('small', null, '%')));
-    rings.appendChild(h('div', 'q-ring', dial, h('div', 'q-meta', h('div', 'q-label', quotaText(l.label)), p.id === 'codex' ? h('div', 'q-left', tpv('{n}% left', { n: Math.max(0, Math.round(100 - l.percent)) })) : null, h('div', 'q-reset', fmtReset(l.resetsAt) || quotaText(l.resetDescription) || ''),
+    dial.innerHTML = ringSvg(shownPct, pacePos); // numbers only
+    dial.appendChild(h('div', 'q-pct', String(Math.round(shownPct)), h('small', null, '%')));
+    rings.appendChild(h('div', 'q-ring', dial, h('div', 'q-meta', h('div', 'q-label', quotaText(l.label)), p.id === 'codex' || showRemaining ? h('div', 'q-left', tpv('{n}% left', { n: Math.round(remPct) })) : null, h('div', 'q-reset', fmtReset(l.resetsAt, p.id === 'copilot' && p.source === 'local') || quotaText(l.resetDescription) || ''),
       pace ? h('div', 'q-pace ' + pace.cls, pace.text) : null)));
   }
   if (!limits.length) rings.appendChild(h('div', 'q-reset', tp('No data')));
@@ -1088,7 +1108,7 @@ function quotaCard(p, { flex, sessionDetails }) {
     if (c.lastInput != null && c.contextWindow) details.append(h('div', 'q-detail q-breakdown', tpv('Last input {n} / {max} context window', { n: quotaTokens(c.lastInput), max: quotaTokens(c.contextWindow) })));
     if (details.childNodes.length) card.append(details);
   }
-  card.append(h('div', 'q-foot', h('span', p.extra?.startsWith('Limit reached') ? 'q-alert' : null, quotaText(p.extra) || ''), p.error ? h('span', 'q-err', p.error) : h('span')));
+  card.append(h('div', 'q-foot', h('span', p.extra?.startsWith('Limit reached') ? 'q-alert' : null, quotaText(p.extra) || ''), p.error ? h('span', 'q-err', p.id === 'copilot' && COPILOT_ERRORS.has(p.error) ? tp(p.error) : p.error) : h('span')));
   return card;
 }
 
@@ -1135,6 +1155,7 @@ W.quotas = {
 
     // on unless the widget turns it off: older layouts have no such option
     const isSessionDetailsEnabled = () => o.sessionDetails !== false;
+    const isShowRemaining = () => o.showRemaining === true;
 
     const getItems = () => {
       const want = getProviders();
@@ -1189,21 +1210,32 @@ W.quotas = {
       return card;
     };
 
+    // The cards are built off-screen and swapped in only when they differ: the 30 s tick and every quota poll draw the
+    // same cards most of the time, and replacing them anyway made the card flash (#1976, Safari on an iPad). The
+    // comparison is with what was drawn last, not with the live grid: the cq-units.js fallback adds attributes there.
+    let lastHtml = null;
     const render = () => {
       if (!D.quotas) return;
+      const out = h('div');
+      build(out);
+      const html = out.innerHTML;
+      if (html === lastHtml && grid.childNodes.length) return;
+      lastHtml = html;
+      const top = isList ? grid.scrollTop : 0; // a list redraw keeps the place in it
+      grid.replaceChildren(...out.childNodes);
+      if (isList) grid.scrollTop = top;
+    };
+    const build = (grid) => {
       const want = getProviders();
       const list = getItems();
-      const top = isList ? grid.scrollTop : 0; // a list redraw (the tick every 30 s) keeps the place in it
-      grid.replaceChildren();
       if (!list.length) { grid.appendChild(h('div', 'empty', want.length ? tp('Quota data is unavailable for the selected providers') : tp('No quota providers enabled'))); return; }
 
       if (isList) {
         // the list never rotates and never pages: every card is in it, in the providers' order
         for (const p of list) {
           if (p.isOverview) grid.appendChild(renderOverviewCard(p.overview, '0 0 auto'));
-          else grid.appendChild(quotaCard(p, { sessionDetails: isSessionDetailsEnabled() }));
+          else grid.appendChild(quotaCard(p, { sessionDetails: isSessionDetailsEnabled(), showRemaining: isShowRemaining() }));
         }
-        grid.scrollTop = top;
         return;
       }
 
@@ -1224,7 +1256,7 @@ W.quotas = {
           grid.appendChild(renderOverviewCard(p.overview, needsPaging && ps === 2 ? '1 1 0' : '1.5'));
           continue;
         }
-        grid.appendChild(quotaCard(p, { flex: needsPaging && ps === 2 ? '1 1 0' : String(Math.max(1, (p.limits || []).length) + 0.3), sessionDetails: isSessionDetailsEnabled() }));
+        grid.appendChild(quotaCard(p, { flex: needsPaging && ps === 2 ? '1 1 0' : String(Math.max(1, (p.limits || []).length) + 0.3), sessionDetails: isSessionDetailsEnabled(), showRemaining: isShowRemaining() }));
       }
 
       if (needsPaging) {
@@ -1310,7 +1342,31 @@ W.sessions = {
     const head = h('div', 'w-head', h('span', 's-label', t('w.sessions')), light, sum);
     // Grid (the default): as many sessions side by side as fit; List: one per row, with room for the whole title (#1147)
     const list = h('div', 's-list' + (o.layout === 'list' ? ' s-rows' : ''), h('div', 'empty', t('sess.waitingData')));
-    box.append(head, list);
+    // Edition filter, between the headline and the list (Step 3). The agent names the editions
+    // it runs in D.work.workbuddy.editions; the bar shows only on a machine with both
+    // (a single-edition user sees no new UI, per #1979), judged per frame in update().
+    // "all" keeps the row order the feed already chose; "cn"/"global" filter by the id prefix
+    // the row itself carries (workbuddy: / workbuddy-ai:), so no extra state is read.
+    const wbFilter = h('div', 'wb-editions', [
+      ['all', tp('All')],
+      ['cn', tp('China Edition')],
+      ['global', tp('Global Edition')],
+    ].map(([id, label]) => {
+      const b = h('button', 'wb-edition', label);
+      b.type = 'button';
+      b.dataset.edition = id;
+      b.setAttribute('aria-pressed', 'false');
+      b.addEventListener('click', () => { haptic(); edition = id; paintEditions(); update(); });
+      return b;
+    }));
+    wbFilter.hidden = true;
+    // the edition the filter shows; "all" until a button is tapped, reset when the frame stops carrying both
+    let edition = 'all';
+    const paintEditions = () => {
+      for (const b of wbFilter.children) b.setAttribute('aria-pressed', String(b.dataset.edition === edition));
+    };
+    paintEditions();
+    box.append(head, wbFilter, list);
     box.style.setProperty('--c', '#d97757');
 
     // WorkBuddy history fold-out: the time the user was away. Lives on its own path, keeps its own store,
@@ -1368,8 +1424,10 @@ W.sessions = {
     // every paint: once a chat leaves the live list it is history again, and its kept row
     // comes back without a refetch. Only WorkBuddy rows are live candidates — match on the
     // tool when present, and fall back to the id prefix when a frame has no tool field. #1693
+    // Both editions' prefixes count: a Global chat (workbuddy-ai:) is live too, and a row
+    // matched by the shorter prefix alone would strip its id wrongly elsewhere.
     const liveIds = () => new Set((D.work?.sessions || [])
-      .filter((s) => (s.tool === 'workbuddy' || !s.tool) && String(s.id || '').startsWith('workbuddy:'))
+      .filter((s) => (s.tool === 'workbuddy' || !s.tool) && /^(workbuddy|workbuddy-ai):/.test(String(s.id || '')))
       .map((s) => s.id));
     // One paint for the fold: rows in server order minus the ones currently live, then at
     // most one trailing control (Load more when a page follows, Retry after a failure, an
@@ -1474,8 +1532,7 @@ W.sessions = {
     const tokens = (n) => n == null ? '—' : n >= 1e6 ? (n / 1e6).toFixed(1) + 'M' : n >= 1e3 ? (n / 1e3).toFixed(1) + 'k' : String(n);
     const statusText = (s) => s.status === 'busy' ? t('sess.working') : s.status === 'waiting' ? t('sess.waiting') : s.status === 'shell' ? t('sess.shell') : s.status === 'completed' ? t('sess.completed') : s.status === 'failed' ? t('sess.failed') : s.status === 'stopped' ? t('sess.stopped') : s.status === 'unknown' ? tp('unknown') : s.outcome === 'completed' ? t('sess.completed') : s.outcome === 'failed' ? t('sess.failed') : s.outcome === 'aborted' ? t('sess.aborted') : t('sess.idle');
     // The tool each session comes from: one glyph in the list, a glyph and a name in the details panel.
-    const toolIcon = (tool) => tool === 'claude' ? '✳' : tool === 'codex' ? '◎' : tool === 'cursor' ? '◆' : tool === 'opencode' ? '◈' : tool === 'antigravity' ? Q_STYLE.antigravity.logo : tool === 'grok' ? Q_STYLE.grok.logo : tool === 'workbuddy' ? '❖' : tool === 'pi' ? 'π' : tool === 'gentle-shell' ? '❯' : tool === 'vibe' ? '◇' : tool === 'zcode' ? '⬡' : tool === 'minimax-code' ? '✻' : tool === 'commandcode' ? '⌘' : tool === 'hermes' ? '☿' : tool === 'cline' ? '⌬' : tool === 'kiro' ? Q_STYLE.kiro.logo : '◎';
-    const toolTitle = (tool) => tool === 'claude' ? 'Claude Code' : tool === 'codex' ? 'Codex' : tool === 'cursor' ? 'Cursor' : tool === 'opencode' ? 'OpenCode' : tool === 'antigravity' ? 'Antigravity' : tool === 'grok' ? 'Grok' : tool === 'workbuddy' ? 'WorkBuddy' : tool === 'pi' ? 'Pi' : tool === 'gentle-shell' ? 'Gentle Shell' : tool === 'vibe' ? 'Mistral Vibe' : tool === 'zcode' ? 'zcode' : tool === 'minimax-code' ? 'MiniMax Code' : tool === 'commandcode' ? 'Command Code' : tool === 'hermes' ? 'Hermes' : tool === 'cline' ? 'Cline' : tool === 'kiro' ? 'Kiro' : 'Codex';
+    const toolIcon = (tool) => tool === 'copilot' ? '✦' : tool === 'claude' ? '✳' : tool === 'codex' ? '◎' : tool === 'cursor' ? '◆' : tool === 'opencode' ? '◈' : tool === 'antigravity' ? Q_STYLE.antigravity.logo : tool === 'grok' ? Q_STYLE.grok.logo : tool === 'workbuddy' ? '❖' : tool === 'pi' ? 'π' : tool === 'gentle-shell' ? '❯' : tool === 'vibe' ? '◇' : tool === 'zcode' ? '⬡' : tool === 'minimax-code' ? '✻' : tool === 'commandcode' ? '⌘' : tool === 'hermes' ? '☿' : tool === 'cline' ? '⌬' : tool === 'kiro' ? Q_STYLE.kiro.logo : '◎';
     const ageText = (since) => Date.now() - since < 60_000 ? 'just now' : shortDur(Date.now() - since) + ' ago';
     // A session's title is the main label and the project folder goes under it: Claude Code sends it only while
     // Settings › Claude Code › "Show session titles on the phone" is on, OpenCode only while "Show OpenCode session
@@ -1495,8 +1552,14 @@ W.sessions = {
       const refreshLabels = () => { for (const [el, st] of labels) el.textContent = stepAge(st); };
       const toolName = (n) => n.startsWith('mcp__') ? n.slice(5).replace(/__/g, ' › ') : n;
       const clip = (text, n) => text.length > n ? text.slice(0, n) + '…' : text;
+      const assistantLabel = () => s.tool === 'kiro' ? 'Kiro' : s.tool === 'opencode' ? 'OpenCode' : 'Claude';
+      const offNote = () => s.tool === 'kiro'
+        ? tp('The conversation is off. Turn it on in Settings › General › Kiro sessions › Show the conversation on the phone.')
+        : s.tool === 'opencode'
+          ? tp('The conversation is off. Turn it on in Settings › General › OpenCode › Show the conversation on the phone.')
+          : tp('The conversation is off. Turn it on in Settings › Claude Code › Show the conversation on the phone.');
       const message = (m, full) => h('div', 'conv-msg ' + m.role,
-        h('span', 'conv-who', m.role === 'user' ? tp('You') : s.tool === 'kiro' ? 'Kiro' : 'Claude'),
+        h('span', 'conv-who', m.role === 'user' ? tp('You') : assistantLabel()),
         h('div', full ? 'conv-text' : 'conv-text clamp', full ? m.text : clip(m.text, 500)));
       const render = () => {
         const prevList = box.querySelector('.conv-list');
@@ -1505,9 +1568,11 @@ W.sessions = {
         const top = prevList && !atEnd ? prevList.scrollTop : null;
         labels = [];
         if (!data.enabled) {
-          box.replaceChildren(h('p', 'session-note', s.tool === 'kiro'
-            ? tp('The conversation is off. Turn it on in Settings › General › Kiro sessions › Show the conversation on the phone.')
-            : tp('The conversation is off. Turn it on in Settings › Claude Code › Show the conversation on the phone.')));
+          box.replaceChildren(h('p', 'session-note', offNote()));
+          return;
+        }
+        if (data.unavailable) {
+          box.replaceChildren(h('p', 'session-note', tp('Could not read the conversation.')));
           return;
         }
         const messages = data.messages || [], steps = data.steps || [];
@@ -1623,9 +1688,11 @@ W.sessions = {
       const num = (n) => (typeof n === 'number' && Number.isFinite(n) ? n : 0);
       const tokenText = (n) => tpv('{n} tokens', { n: compact.format(num(n)) });
       const creditText = (n) => tpv('{n} credits', { n: decimal.format(num(n)) });
-      // the session id carries the "workbuddy:" prefix; the agent wants the bare id, which is
-      // the transcript's file name. Nothing else from the row is sent.
-      const sid = (s.id || '').startsWith('workbuddy:') ? s.id.slice('workbuddy:'.length) : (s.id || '');
+      // The row's id is sent as it is, edition prefix included
+      // ("workbuddy:" or "workbuddy-ai:"): the agent strips the prefix it
+      // recognizes and reads that edition's files, so a Global chat's usage
+      // comes from the Global edition's transcript. Nothing else from the row is sent.
+      const sid = s.id || '';
       let data = null;
       let gone = false;
       const period = (label, p) => h('div', 'wb-check-row', h('span', null, label),
@@ -1725,15 +1792,17 @@ W.sessions = {
         panel.append(list);
       }
       if (s.tool === 'kiro' && s.credits != null) panel.append(h('p', 'session-note', tp('Credits are for this session; the plan\'s usage is on the AI quotas widget.')));
-      if (s.tool === 'claude' || s.tool === 'kiro') stopConversation = conversationSection(panel, s);
+      if (s.tool === 'claude' || s.tool === 'kiro' || s.tool === 'opencode') stopConversation = conversationSection(panel, s);
       backdrop.append(panel);
       document.body.append(backdrop);
       close.focus();
       document.addEventListener('keydown', onKey);
       openDetail = { id: s.id, titleEl: title, hadTitle: !!s.title, dismiss };
     };
-    return {
-      update() {
+    // The edition filter's buttons repaint the list through this (#2027): the method
+    // form below is not in scope where the buttons are built, so a named function
+    // carries it (a click on a chip would otherwise throw ReferenceError).
+    const update = () => {
         const sessions = D.work?.sessions;
         // The history fold-out is offered only while the WorkBuddy sessions switch is on. Turning the switch
         // off closes it and drops what it had read, so a later turn-on fetches fresh instead of showing a
@@ -1773,9 +1842,16 @@ W.sessions = {
         }
         // Without a work frame there is nothing to judge: the dot goes away instead of keeping the colour of a frame
         // the phone no longer has. A green one there would claim "all clear" about a computer it cannot see.
-        if (!sessions) { if (light) light.hidden = true; return; }
+        if (!sessions) { if (light) light.hidden = true; wbFilter.hidden = true; edition = 'all'; paintEditions(); return; }
         // no session at all is nothing to show (a finished or unknown one is still a session)
         hideWhenEmpty(sessions.length === 0);
+        // The edition filter exists only on a machine running both editions (#1979): the agent
+        // sends the ids of the folders it found, and anything short of both hides the bar and
+        // resets the view to all. An older agent sends no editions and nothing changes here.
+        const bothEditions = Array.isArray(D.work?.workbuddy?.editions)
+          && D.work.workbuddy.editions.includes('cn') && D.work.workbuddy.editions.includes('global');
+        wbFilter.hidden = !bothEditions;
+        if (!bothEditions && edition !== 'all') { edition = 'all'; paintEditions(); }
         // The light follows only WorkBuddy's rows and its own prompts (lightOf decides); the headline and the list below
         // keep describing every tool. Written only when the colour changes: the dot is meant to be ignored until it
         // moves, so nothing here may cause a repaint for its own sake. The count is taken here rather than passed in as
@@ -1812,7 +1888,16 @@ W.sessions = {
         // off here — the row stays as it was, and the steps keep living in the details panel.
         const detail = D.work?.workbuddy?.progressDetail === 'compact' ? 'compact'
           : D.work?.workbuddy?.progressDetail === 'full' ? 'full' : 'off';
-        const rows = sorted.length ? sorted.map((s) => {
+        // Which edition a row belongs to, read off the id's own prefix — no new field.
+        // A non-WorkBuddy row (Claude, Codex…) carries no edition at all: nothing
+        // badges it, so under a named edition it would read as that edition's
+        // chat — it answers only to All, the view that loses no row.
+        const editionOf = (s) => !bothEditions ? 'all'
+          : String(s.id || '').startsWith('workbuddy-ai:') ? 'global'
+          : s.tool === 'workbuddy' ? 'cn' : 'all';
+        const shown = edition === 'all' ? sorted
+          : sorted.filter((s) => editionOf(s) === edition);
+        const rows = shown.length ? shown.map((s) => {
           // a stale row is one the agent itself judged not recent (WorkBuddy's flag, judged on the
           // computer's clock — the phone never compares its own clock to the computer's): it dims
           // and gets the badge, because the dot it shows is only as fresh as the feed. Other tools
@@ -1848,6 +1933,14 @@ W.sessions = {
             ].filter(Boolean).join(' · ')), bar, list),
             h('span', 'ds', shortDur(Date.now() - s.since)),
             stale ? h('span', 'stale-badge', tp('stale')) : null);
+          // Each edition's chat wears its badge where the stale badge sits, in the
+          // edition's own colour (Global blue, CN red): with both editions running,
+          // a chat's edition is what the filter chips answer about, and a CN chat
+          // now names itself too (it used to read as the default and stay
+          // unbadged; Claude and friends carry no edition at all). The stale
+          // badge and this one can co-occur.
+          if (editionOf(s) === 'global') row.append(h('span', 'edition-badge', tp('Global Edition')));
+          else if (editionOf(s) === 'cn') row.append(h('span', 'edition-badge edition-cn', tp('China Edition')));
           row.type = 'button';
           row.addEventListener('click', () => openDetails(s));
           return row;
@@ -1861,8 +1954,8 @@ W.sessions = {
           if (s && openDetail.hadTitle && !s.title) { const d = openDetail; openDetail = null; d.dismiss(); }
           else if (s) { openDetail.titleEl.textContent = titleOf(s); openDetail.hadTitle = !!s.title; }
         }
-      },
     };
+    return { update };
   },
 };
 
@@ -2015,22 +2108,56 @@ W.github = {
       }
       return row;
     };
-    box.append(h('div', 'w-head', h('span', 's-label', 'GitHub'), user, bell),
+    // Counter row elements
+    const counterRow = h('div', 'gh-counters');
+    const toReviewCounter = h('span', 'gh-counter', h('span', 'gh-c-label', t('w.gh.toReview')), h('span', 'gh-c-value'));
+    const myPrsCounter = h('span', 'gh-counter', h('span', 'gh-c-label', t('w.gh.myPrs')), h('span', 'gh-c-value'));
+    const needsMeCounter = h('span', 'gh-counter', h('span', 'gh-c-label', t('w.gh.needsMe')), h('span', 'gh-c-value'));
+    const ciFailedCounter = h('span', 'gh-counter', h('span', 'gh-c-label', t('w.gh.ciFailed')), h('span', 'gh-c-value'));
+    const mentionsCounter = h('span', 'gh-counter', h('span', 'gh-c-label', t('w.gh.mentions')), h('span', 'gh-c-value'));
+    counterRow.append(toReviewCounter, myPrsCounter, needsMeCounter, ciFailedCounter, mentionsCounter);
+    counterRow.style.display = 'none';
+
+    // Container for lists
+    const listsContainer = h('div', 'gh-lists');
+    listsContainer.append(
       noteSec, notes,
       h('div', 'gh-sec', h('span', null, tp('Review requests')), rc), rev,
-      h('div', 'gh-sec', h('span', null, tp('My pull requests')), mc), mine, err);
+      h('div', 'gh-sec', h('span', null, tp('My pull requests')), mc), mine
+    );
+
+    box.append(h('div', 'w-head', h('span', 's-label', 'GitHub'), user, bell),
+      counterRow, listsContainer, err);
     return {
       update() {
         const g = D.work?.github;
         if (!g) return;
         // the list is the widget's own option (off by default); the agent sends no titles while no widget asks for them
         const items = o?.notifications === true ? g.notificationItems || [] : [];
+        
+        // Check if any counter option is enabled
+        const hasCounters = o?.countToReview === true || o?.countMyPrs === true || o?.countNeedsMe === true || o?.countCiFailed === true || o?.countMentions === true;
+        const layout = o?.layout || 'lists';
+        
+        // If counters is null (all options off) render exactly today's card
+        const counters = g.counters;
+        
+        // Determine effective layout: if layout is 'counters' but no counter option is on, fall back to 'lists'
+        const effectiveLayout = layout === 'counters' && !hasCounters ? 'lists' : layout;
+        
         // notifications get up to half the rows, and only rows the two pull request lists (one row each at least) leave
         // over: a short widget shows no notification rows rather than clipping its pull requests
-        const withNotes = Math.floor((box.clientHeight - 118) / 25);
+        // When the counter row is shown (any layout that also shows the lists), its height comes off the lists
+        const counterRowHeight = counterRow.offsetHeight || 25;
+        const countersShownAboveLists = hasCounters && effectiveLayout !== 'counters';
+        const listAvailableHeight = countersShownAboveLists ? box.clientHeight - counterRowHeight - 40 : null;
+        
+        const withNotes = listAvailableHeight !== null ? Math.floor(listAvailableHeight / 25) : Math.floor((box.clientHeight - 118) / 25);
         const nNotes = items.length ? Math.max(0, Math.min(items.length, Math.floor(withNotes / 2), withNotes - 2)) : 0;
         noteSec.style.display = notes.style.display = nNotes ? '' : 'none';
-        const rows = nNotes ? withNotes - nNotes : Math.max(1, Math.floor((box.clientHeight - 90) / 25));
+        const rows = listAvailableHeight !== null 
+          ? (nNotes ? withNotes - nNotes : Math.max(1, Math.floor((listAvailableHeight - 20) / 25)))
+          : (nNotes ? withNotes - nNotes : Math.max(1, Math.floor((box.clientHeight - 90) / 25)));
         nc.textContent = g.notifications >= 50 ? '50+' : g.notifications;
         notes.replaceChildren(...items.slice(0, nNotes).map(noteRow));
         user.textContent = g.user ? '@' + g.user : '';
@@ -2041,6 +2168,100 @@ W.github = {
         rev.replaceChildren(...(g.reviewRequests.length ? g.reviewRequests.slice(0, nRev).map((p) => prRow(p, false)) : [h('div', 'gh-pr', t('w.noReviews'))]));
         mine.replaceChildren(...(g.myPrs.length ? g.myPrs.slice(0, Math.max(1, rows - nRev)).map((p) => prRow(p, true)) : [h('div', 'gh-pr', t('w.noPrs'))]));
         err.textContent = g.error ? 'GitHub: ' + g.error : '';
+
+        // Handle counters
+        if (hasCounters) {
+          // To review counter: me / team
+          if (o.countToReview === true) {
+            const tr = counters?.toReview;
+            const trEl = toReviewCounter.querySelector('.gh-c-value');
+            if (tr === null || tr === undefined || tr.available === false) {
+              trEl.textContent = t('w.gh.unavailable');
+            } else if (tr && (tr.me > 0 || tr.team > 0)) {
+              const parts = [];
+              if (tr.me > 0) parts.push(tr.me + ' ' + t('w.gh.me'));
+              if (tr.team > 0) parts.push(tr.team + ' ' + t('w.gh.team'));
+              trEl.textContent = parts.join(' / ');
+            } else {
+              trEl.textContent = '0';
+            }
+            toReviewCounter.style.display = '';
+          } else {
+            toReviewCounter.style.display = 'none';
+          }
+
+          // My PRs counter
+          if (o.countMyPrs === true) {
+            const mp = counters?.myPrs;
+            const mpEl = myPrsCounter.querySelector('.gh-c-value');
+            if (mp === null || mp === undefined) {
+              mpEl.textContent = t('w.gh.unavailable');
+            } else {
+              mpEl.textContent = mp >= 50 ? '50+' : mp;
+            }
+            myPrsCounter.style.display = '';
+          } else {
+            myPrsCounter.style.display = 'none';
+          }
+
+          // Needs me counter: sum of changesRequested + unansweredThreads
+          if (o.countNeedsMe === true) {
+            const nm = counters?.needsMe;
+            const nmEl = needsMeCounter.querySelector('.gh-c-value');
+            if (nm === null || nm === undefined || nm.changesRequested == null) {
+              nmEl.textContent = t('w.gh.unavailable');
+            } else {
+              const sum = nm.changesRequested + (nm.unansweredThreads || 0);
+              nmEl.textContent = sum >= 50 ? '50+' : sum;
+            }
+            needsMeCounter.style.display = '';
+          } else {
+            needsMeCounter.style.display = 'none';
+          }
+
+          // CI failed counter
+          if (o.countCiFailed === true) {
+            const cf = counters?.ciFailed;
+            const cfEl = ciFailedCounter.querySelector('.gh-c-value');
+            if (cf === null || cf === undefined) {
+              cfEl.textContent = t('w.gh.unavailable');
+            } else {
+              cfEl.textContent = cf >= 50 ? '50+' : cf;
+            }
+            ciFailedCounter.style.display = '';
+          } else {
+            ciFailedCounter.style.display = 'none';
+          }
+
+          // Mentions counter
+          if (o.countMentions === true) {
+            const mt = counters?.mentions;
+            const mtEl = mentionsCounter.querySelector('.gh-c-value');
+            if (mt === null || mt === undefined) {
+              mtEl.textContent = t('w.gh.unavailable');
+            } else {
+              mtEl.textContent = mt >= 50 ? '50+' : mt;
+            }
+            mentionsCounter.style.display = '';
+          } else {
+            mentionsCounter.style.display = 'none';
+          }
+
+          // Show counter row if any counter is visible
+          const visibleCounters = [...counterRow.children].filter(c => c.style.display !== 'none');
+          counterRow.style.display = visibleCounters.length > 0 ? '' : 'none';
+        } else {
+          counterRow.style.display = 'none';
+        }
+
+        // Handle layout
+        if (effectiveLayout === 'counters') {
+          listsContainer.style.display = 'none';
+        } else if (effectiveLayout === 'counters+lists') {
+          listsContainer.style.display = '';
+        } else {
+          listsContainer.style.display = '';
+        }
       },
     };
   },
@@ -2050,6 +2271,7 @@ W.processes = {
   needs: ['procs', 'state'],
   create(box, { o }) {
     const canKill = o.allowKill !== false;
+    const byApp = o.groupByApp === true; // one row per app; the sheet lists its processes (#1659)
     let sort = currentProcessesSort();
     const sum = h('span', 'p-sum');
     const seg = h('div', 'seg', h('button', sort === 'cpu' ? 'on' : null, 'CPU'), h('button', sort === 'mem' ? 'on' : null, 'RAM'));
@@ -2064,12 +2286,12 @@ W.processes = {
       e.innerHTML = '<div class="p-ico"></div><div class="p-info"><div class="p-title"><span class="p-t"></span><span class="p-count"></span><span class="p-lock"></span></div>' +
         '<div class="p-bar"><i></i></div></div><div class="p-nums"><b></b><small></small></div>';
       fillIcon(e.querySelector('.p-ico'), g);
-      e.addEventListener('click', () => { haptic(); openSheet(e._g, canKill); });
+      e.addEventListener('click', () => { haptic(); openSheet(e._g, canKill, byApp); });
       els.set(g.name, e);
       return e;
     };
     const render = () => {
-      const data = D.procs;
+      const data = byApp ? D.procsApp : D.procs;
       if (!data) return;
       if (!data.groups.length) { sum.textContent = ''; grid.replaceChildren(h('div', 'empty', t('w.measuring'))); return; }
       const cols = box.clientWidth > 460 ? 2 : 1;
@@ -2113,7 +2335,8 @@ W.processes = {
       haptic();
       setSort(i === 0 ? 'cpu' : 'mem');
     }));
-    return { update: render };
+    // 'procsApp' tells loadProcs to fetch the per-app list too, also from inside a Smart Stack
+    return byApp ? { update: render, needs: ['procs', 'procsApp', 'state'] } : { update: render };
   },
 };
 
@@ -3054,6 +3277,144 @@ W.inbox = {
     const clear = h('button', 'mini-btn', tp('Clear'));
     clear.addEventListener('click', () => { haptic(); D.notes = []; store.set('notes', []); emit('notes'); });
     box.append(h('div', 'w-title', en('Notifications'), clear), list);
+    // the notes whose text is shown in full; kept here, as the list is drawn anew on every change
+    const expanded = new WeakSet();
+    // which notification each row belongs to, so that a list drawn anew can find it again
+    const owner = new WeakMap();
+    // one notification leaves the list and the saved ones are written again, as Clear does
+    const removeNote = (n) => {
+      D.notes = D.notes.filter((x) => x !== n);
+      store.set('notes', D.notes.filter((x) => !x.transient));
+      emit('notes');
+    };
+    const shade = (n) => LEVEL_COLOR[n.level] || 'var(--dim)';
+    // the rows that are sliding out: drawn again at their end position until they are removed, never back in place
+    const leaving = new WeakMap();
+    // the row (with its dismiss button) slides out and is then removed; with reduced motion it is removed at once
+    const leave = (n, wrap, dir) => {
+      if (wrap.dataset.gone) return;
+      wrap.dataset.gone = '1';
+      leaving.set(n, dir);
+      if (scrollBehavior() === 'auto') { removeNote(n); return; }
+      wrap.classList.remove('dragging');
+      wrap.style.transform = `translateX(${dir * 110}%)`;
+      wrap.style.opacity = '0';
+      setTimeout(() => removeNote(n), 200);
+    };
+    // a row expands when the text it shows is cut off: the text under its title, or a title or text on one line
+    // that is ellipsized. Text that fits, and a title-only row with nothing hidden, do not expand.
+    const cutOff = (e) => {
+      const t2 = e.querySelector('.ib-t');
+      if (t2) return t2.scrollHeight > t2.clientHeight + 1;
+      const b = e.querySelector('.ib-h b');
+      return !!b && b.scrollWidth > b.clientWidth + 1;
+    };
+    // a note with no text has nothing to show in full, whatever its title does: only text can expand
+    const canExpand = (e, n) => expanded.has(n) || (!!n.text && cutOff(e));
+    const row = (n) => {
+      const pic = n.icon ? notePic(n.icon) : null;
+      // with a title the text is in a line of its own; without one, the text is the heading
+      const body = n.title && n.text ? h('div', 'ib-t', n.text) : null;
+      const e = h('div', 'ib-i', h('div', 'ib-h', h('b', null, ...(pic ? [pic] : []), n.title || n.text), h('span', null, ago(n.at))), body);
+      e.style.setProperty('--lc', shade(n));
+      if (!body) e.classList.add('ib-only');
+      if (PREVIEW) return e; // the settings preview is not interactive
+      const wrap = h('div', 'ib-wrap', e);
+      wrap.style.setProperty('--lc', shade(n)); // the dismiss button is a sibling of the row, so it needs the colour too
+      owner.set(wrap, n);
+      e.tabIndex = 0;
+      e.setAttribute('role', 'button');
+      const expand = (on) => {
+        if (on) expanded.add(n); else expanded.delete(n);
+        e.classList.toggle('open', on);
+        if (canExpand(e, n)) e.setAttribute('aria-expanded', String(on));
+      };
+      if (leaving.has(n)) {
+        // already on its way out: it stays where it is going, and takes no more touches or keys
+        wrap.dataset.gone = '1';
+        wrap.style.transform = `translateX(${leaving.get(n) * 110}%)`;
+        wrap.style.opacity = '0';
+      }
+      expand(expanded.has(n));
+      // the dismiss button: a real button, shown on hover and focus (and always on a touch screen), outside the row
+      // so that a tap on it neither expands the row nor starts a swipe
+      const x = h('button', 'ib-x', '\u00d7');
+      x.type = 'button';
+      x.setAttribute('aria-label', t('panel.dismiss'));
+      x.title = t('panel.dismiss');
+      x.addEventListener('click', () => { haptic(); leave(n, wrap, -1); });
+      wrap.append(x);
+      // a touch or mouse drag: a sideways one moves the row, anything more up or down is left to the list's scroll
+      // (touch-action on the row is pan-y, so the browser never pans the pager from here)
+      let g = null; // { id, x, y, at, mode: 'wait' | 'drag' | 'scroll', dx }
+      const onWindowEnd = (ev) => end(ev, ev.type === 'pointercancel');
+      const stopWatching = () => {
+        window.removeEventListener('pointerup', onWindowEnd, true);
+        window.removeEventListener('pointercancel', onWindowEnd, true);
+      };
+      e.addEventListener('pointerdown', (ev) => {
+        if (g || wrap.dataset.gone || (ev.pointerType === 'mouse' && ev.button !== 0)) return;
+        g = { id: ev.pointerId, x: ev.clientX, y: ev.clientY, at: Date.now(), mode: 'wait', dx: 0 };
+        // the release may land anywhere on the page, not only on this row: the press is watched from the window
+        window.addEventListener('pointerup', onWindowEnd, true);
+        window.addEventListener('pointercancel', onWindowEnd, true);
+      });
+      e.addEventListener('pointermove', (ev) => {
+        if (!g || ev.pointerId !== g.id || g.mode === 'scroll') return;
+        const dx = ev.clientX - g.x, dy = ev.clientY - g.y;
+        if (g.mode === 'wait') {
+          if (Math.max(Math.abs(dx), Math.abs(dy)) < 12) return;
+          if (Math.abs(dx) < 2 * Math.abs(dy)) { g.mode = 'scroll'; return; }
+          g.mode = 'drag';
+          // a mouse drag keeps the row's events when the pointer leaves it; a touch already has its implicit capture
+          if (ev.pointerType === 'mouse') try { e.setPointerCapture(ev.pointerId); } catch (_) {}
+          window.getSelection?.()?.removeAllRanges?.(); // a mouse drag does not select the text it runs over
+          wrap.classList.add('dragging');
+        }
+        g.dx = dx;
+        wrap.style.transform = `translateX(${dx}px)`;
+        wrap.style.opacity = String(Math.max(0.4, 1 - Math.abs(dx) / (wrap.offsetWidth || 1)));
+      });
+      function end(ev, cancelled) {
+        if (!g || ev.pointerId !== g.id) return;
+        const s = g;
+        g = null;
+        stopWatching();
+        // the list was drawn anew under the press (a notification arrived): this row is gone and its replacement
+        // already shows the stored state, so the release changes nothing
+        if (!e.isConnected) return;
+        if (s.mode === 'wait') { if (!cancelled && canExpand(e, n)) expand(!expanded.has(n)); return; }
+        if (s.mode !== 'drag') return;
+        wrap.classList.remove('dragging');
+        const dx = cancelled ? 0 : s.dx;
+        const quick = Math.abs(dx) >= 40 && Math.abs(dx) >= 0.5 * (Date.now() - s.at);
+        if (!cancelled && (Math.abs(dx) >= (wrap.offsetWidth || 1) * 0.4 || quick)) {
+          haptic();
+          leave(n, wrap, dx < 0 ? -1 : 1);
+        } else {
+          wrap.style.transform = '';   // springs back
+          wrap.style.opacity = '';
+        }
+      }
+      e.addEventListener('pointerup', (ev) => end(ev, false));
+      e.addEventListener('pointercancel', (ev) => end(ev, true));
+      // the capture was taken away (the list scrolled or the widget was redrawn under the finger): the press is over
+      e.addEventListener('lostpointercapture', (ev) => end(ev, true));
+      // a press that is not captured (a wait or a scroll) is forgotten when the pointer leaves; a captured drag goes on
+      e.addEventListener('pointerleave', (ev) => { if (g && g.mode !== 'drag' && ev.pointerId === g.id) { g = null; stopWatching(); } });
+      // keyboard: Enter or Space shows or hides the text, Delete or Backspace removes the row (Tab reaches the button)
+      e.addEventListener('keydown', (ev) => {
+        if (ev.key === 'Enter' || ev.key === ' ') {
+          if (!canExpand(e, n)) return;
+          ev.preventDefault();
+          expand(!expanded.has(n));
+        } else if (ev.key === 'Delete' || ev.key === 'Backspace') {
+          ev.preventDefault();
+          leave(n, wrap, -1);
+        }
+      });
+      return wrap;
+    };
     let shown = '';
     return {
       update(kind) {
@@ -3061,12 +3422,24 @@ W.inbox = {
         if (key === shown && kind === 'tick') return;
         shown = key;
         hideWhenEmpty(!D.notes.length);
-        list.replaceChildren(...(D.notes.length ? D.notes.map((n) => {
-          const pic = n.icon ? notePic(n.icon) : null;
-          const e = h('div', 'ib-i', h('div', 'ib-h', h('b', null, ...(pic ? [pic] : []), n.title || n.text), h('span', null, ago(n.at))), n.title && n.text ? h('div', 'ib-t', n.text) : null);
-          e.style.setProperty('--lc', LEVEL_COLOR[n.level] || 'var(--dim)');
-          return e;
-        }) : [h('div', 'empty', t('w.notifyEmpty'))]));
+        // keyboard focus: where it is now, by notification and by control (the row or its dismiss button)
+        const cur = document.activeElement;
+        const at = cur && list.contains(cur) ? Array.prototype.indexOf.call(list.children, cur.closest('.ib-wrap') || cur) : -1;
+        const note = at >= 0 ? owner.get(list.children[at]) : undefined;
+        const onDismiss = !!cur && cur.classList.contains('ib-x');
+        list.replaceChildren(...(D.notes.length ? D.notes.map(row) : [h('div', 'empty', t('w.notifyEmpty'))]));
+        // now that the rows are laid out, a row says whether it can expand
+        for (const w of list.children) {
+          const n = owner.get(w), e = w.querySelector?.('.ib-i');
+          if (!n || !e) continue;
+          if (canExpand(e, n)) e.setAttribute('aria-expanded', String(expanded.has(n))); else e.removeAttribute('aria-expanded');
+        }
+        if (at < 0) return;
+        // the same notification if it is still listed, else the one that took the removed row's place
+        const same = note && Array.prototype.find.call(list.children, (w) => owner.get(w) === note);
+        const target = same || list.children[Math.min(at, list.children.length - 1)];
+        const el = same && onDismiss ? target.querySelector('.ib-x') : target?.querySelector?.('.ib-i') || target;
+        el?.focus?.({ preventScroll: true });
       },
     };
   },
